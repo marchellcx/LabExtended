@@ -28,7 +28,7 @@ namespace LabExtended.Patches.Events.Player;
 public static class PlayerThrowingItemPatch
 {
     [HarmonyPatch(typeof(Inventory), nameof(Inventory.UserCode_CmdDropItem__UInt16__Boolean))]
-    private static bool Prefix(Inventory __instance, ushort itemSerial, bool tryThrow)
+    private static bool Prefix(Inventory __instance, ushort itemSerial, bool isThrowing)
     {
         var player = ExPlayer.Get(__instance._hub);
 
@@ -41,14 +41,14 @@ public static class PlayerThrowingItemPatch
         if (!__instance.UserInventory.Items.TryGetValue(itemSerial, out var item) || !item.AllowHolster)
             return false;
 
-        var droppingArgs = new PlayerDroppingItemEventArgs(player.ReferenceHub, item, tryThrow);
+        var droppingArgs = new PlayerDroppingItemEventArgs(player.ReferenceHub, item, isThrowing);
 
         PlayerEvents.OnDroppingItem(droppingArgs);
 
         if (!droppingArgs.IsAllowed)
             return false;
 
-        tryThrow = droppingArgs.Throw;
+        isThrowing = droppingArgs.Throw;
 
         CustomItem.Internal_GetCustomItem(itemSerial, out var customItem, out var customItemTracker);
 
@@ -60,7 +60,7 @@ public static class PlayerThrowingItemPatch
         {
             customItem.OnDroppingItem(droppingArgs, ref customItemTracker.Data);
 
-            tryThrow = droppingArgs.Throw;
+            isThrowing = droppingArgs.Throw;
 
             if (!droppingArgs.IsAllowed)
                 return false;
@@ -113,7 +113,7 @@ public static class PlayerThrowingItemPatch
         if (item != null && !keepItem)
             item.DestroyItem();
 
-        if (pickup != null && player.Toggles.CanThrowItems && tryThrow && pickup.TryGetRigidbody(out var rigidbody))
+        if (pickup != null && player.Toggles.CanThrowItems && isThrowing && pickup.TryGetRigidbody(out var rigidbody))
         {
             var throwingArgs =
                 new LabApi.Events.Arguments.PlayerEvents.PlayerThrowingItemEventArgs(player.ReferenceHub, pickup,
