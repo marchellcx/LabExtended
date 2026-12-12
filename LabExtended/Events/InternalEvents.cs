@@ -11,6 +11,7 @@ using LabExtended.Core;
 using LabExtended.Extensions;
 
 using NetworkManagerUtils.Dummies;
+using LabApi.Loader.Features.Plugins.Enums;
 
 #pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
 #pragma warning disable CS8602 // Dereference of a possibly null reference.
@@ -226,15 +227,15 @@ internal static class InternalEvents
     {
         var plyEvents = typeof(PlayerEvents);
         var srvEvents = typeof(ServerEvents);
-        
-        plyEvents.InsertFirst<LabEventHandler<PlayerPreAuthenticatingEventArgs>>(nameof(PlayerEvents.PreAuthenticating), HandlePlayerAuth);
-        plyEvents.InsertFirst<LabEventHandler<PlayerChangedRoleEventArgs>>(nameof(PlayerEvents.ChangedRole), HandleRoleChange);
-        plyEvents.InsertFirst<LabEventHandler<PlayerSpawningEventArgs>>(nameof(PlayerEvents.Spawning), HandleSpawning);
-        
-        srvEvents.InsertFirst<LabEventHandler<RoundEndingEventArgs>>(nameof(ServerEvents.RoundEnding), HandleRoundEnding);
-        srvEvents.InsertFirst<LabEventHandler<RoundEndedEventArgs>>(nameof(ServerEvents.RoundEnded), HandleRoundEnd);
-        srvEvents.InsertFirst<LabEventHandler>(nameof(ServerEvents.WaitingForPlayers), HandleRoundWaiting);
-        srvEvents.InsertFirst<LabEventHandler>(nameof(ServerEvents.RoundRestarted), HandleRoundRestart);
-        srvEvents.InsertFirst<LabEventHandler>(nameof(ServerEvents.RoundStarted), HandleRoundStart);
+
+        PlayerEvents.PreAuthenticating.Add(HandlePlayerAuth, LoadPriority.Highest);
+        PlayerEvents.ChangedRole.Add(HandleRoleChange, LoadPriority.Highest);
+        PlayerEvents.Spawning.Add(HandleSpawning, LoadPriority.Highest);
+
+        ServerEvents.RoundEnding.Add(HandleRoundEnding, LoadPriority.Highest);
+        ServerEvents.RoundEnded.Add(HandleRoundEnd, LoadPriority.Highest);
+        ServerEvents.WaitingForPlayers.Add(HandleRoundWaiting, LoadPriority.Highest);
+        ServerEvents.RoundRestarted.Add(HandleRoundRestart, LoadPriority.Highest);
+        ServerEvents.RoundStarted.Add(HandleRoundStart, LoadPriority.Highest);
     }
 }

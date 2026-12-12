@@ -155,8 +155,7 @@ public static class EventExtensions
     /// <summary>
     /// Inserts the provided listener as the first one to be invoked.
     /// </summary>
-    public static void InsertFirst<T>(this Type type, string eventName, T listener, object classInstance = null)
-        where T : Delegate
+    public static void InsertFirst<T>(this Type type, string eventName, T listener, object classInstance = null) where T : Delegate
         => InsertFirst(type.FindEvent(x => x.Name == eventName), listener, classInstance);
 
     /// <summary>
@@ -180,8 +179,11 @@ public static class EventExtensions
         {
             var field = eventInfo.DeclaringType.Field(eventInfo.Name);
 
-            if (field is null)
+            if (field == null)
+            {
+                ApiLog.Error("LabExtended", $"InsertFirst() extension could not find field &3{eventInfo.Name}&r in class &6{eventInfo.DeclaringType}&r!");
                 return;
+            }
 
             var instance = field.GetValue(classInstance) as Delegate;
 
