@@ -368,6 +368,9 @@ public class FirearmModuleCache : IDisposable
 
             if (TypeToModule.ContainsKey(type))
             {
+                if (type == typeof(ClutterDroppingModule))
+                    continue;
+
                 ApiLog.Warn("Firearm Module Cache", $"Firearm &3{firearm.ItemTypeId}&r has a duplicate module: &6{type.Name}&r");
                 continue;
             }
