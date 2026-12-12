@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Runtime.CompilerServices;
 
 namespace LabExtended.Extensions;
+
 /// <summary>
 /// Extensions targeting reflection methods.
 /// </summary>

@@ -1,5 +1,8 @@
 namespace LabExtended.Utilities.RoleSelection;
 
+/// <summary>
+/// Specifies options that control role selection behavior.
+/// </summary>
 [Flags]
 public enum RoleSelectorOptions : byte
 {

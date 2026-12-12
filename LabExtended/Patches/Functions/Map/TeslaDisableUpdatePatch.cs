@@ -1,10 +1,12 @@
 ﻿using HarmonyLib;
 
-namespace LabExtended.Patches.Functions.Map
+namespace LabExtended.Patches.Functions.Map;
+
+/// <summary>
+/// Provides a Harmony patch that disables Tesla gate update processing.
+/// </summary>
+public static class TeslaDisableUpdatePatch
 {
-    public static class TeslaDisableUpdatePatch
-    {
-        [HarmonyPatch(typeof(TeslaGateController), nameof(TeslaGateController.FixedUpdate))]
-        public static bool Prefix() => false;
-    }
+    [HarmonyPatch(typeof(TeslaGateController), nameof(TeslaGateController.FixedUpdate))]
+    private static bool Prefix() => false;
 }

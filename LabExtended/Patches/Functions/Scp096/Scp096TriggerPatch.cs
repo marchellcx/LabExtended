@@ -4,32 +4,36 @@ using LabExtended.API;
 
 using PlayerRoles.PlayableScps.Scp096;
 
-namespace LabExtended.Patches.Functions.Scp096
+namespace LabExtended.Patches.Functions.Scp096;
+
+/// <summary>
+/// Provides Harmony patch logic for SCP-096 observation triggers.
+/// </summary>
+/// <remarks>Overrides trigger eligibility based on the SCP-096 entity and target player toggle
+/// settings.</remarks>
+public static class Scp096TriggerPatch
 {
-    public static class Scp096TriggerPatch
+    [HarmonyPatch(typeof(Scp096TargetsTracker), nameof(Scp096TargetsTracker.IsObservedBy))]
+    public static bool Prefix(Scp096TargetsTracker __instance, ReferenceHub target, ref bool __result)
     {
-        [HarmonyPatch(typeof(Scp096TargetsTracker), nameof(Scp096TargetsTracker.IsObservedBy))]
-        public static bool Prefix(Scp096TargetsTracker __instance, ReferenceHub target, ref bool __result)
-        {
-            var scp = ExPlayer.Get(__instance.Owner);
-            var player = ExPlayer.Get(target);
+        var scp = ExPlayer.Get(__instance.Owner);
+        var player = ExPlayer.Get(target);
 
-            if (scp is null || player is null)
-                return true;
-
-            if (!scp.Toggles.CanBeTriggeredAs096)
-            {
-                __result = false;
-                return false;
-            }
-
-            if (!player.Toggles.CanTriggerScp096)
-            {
-                __result = false;
-                return false;
-            }
-
+        if (scp is null || player is null)
             return true;
+
+        if (!scp.Toggles.CanBeTriggeredAs096)
+        {
+            __result = false;
+            return false;
         }
+
+        if (!player.Toggles.CanTriggerScp096)
+        {
+            __result = false;
+            return false;
+        }
+
+        return true;
     }
 }

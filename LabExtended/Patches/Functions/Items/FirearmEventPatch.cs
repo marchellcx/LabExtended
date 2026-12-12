@@ -56,8 +56,7 @@ public static class FirearmEventPatch
             if (lastFrame < firearmEvent.Frame && __instance._lastFrame >= firearmEvent.Frame)
             {
                 var details = new EventInvocationDetails(stateInfo, __instance._anim, __instance._layerIndex);
-                var args = new FirearmProcessingEventEventArgs(ExPlayer.Get(__instance._eventManager.Firearm.Owner),
-                    __instance._eventManager.Firearm, firearmEvent, details);
+                var args = new FirearmProcessingEventEventArgs(ExPlayer.Get(__instance._eventManager.Firearm.Owner), __instance._eventManager.Firearm, firearmEvent, details);
 
                 FirearmEvent.CurrentlyInvokedEvent = firearmEvent;
                 

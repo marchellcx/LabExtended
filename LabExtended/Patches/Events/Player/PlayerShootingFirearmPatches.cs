@@ -90,7 +90,7 @@ public static class PlayerShootingFirearmPatches
     }
 
     [HarmonyPatch(typeof(HitscanHitregModuleBase), nameof(HitscanHitregModuleBase.ServerApplyObstacleDamage))]
-    private static bool HitscanProcessObstacleHitPrefix(DisruptorHitregModule __instance, HitRayPair hitInfo, HitscanResult result)
+    private static bool HitscanProcessObstacleHitPrefix(HitscanHitregModuleBase __instance, HitRayPair hitInfo, HitscanResult result)
     {
         if (!ExPlayer.TryGet(__instance.Firearm.Owner, out var player))
             return false;

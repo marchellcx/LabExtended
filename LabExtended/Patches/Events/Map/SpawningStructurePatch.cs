@@ -11,33 +11,35 @@ using MapGeneration.Distributors;
 
 using UnityEngine;
 
-namespace LabExtended.Patches.Events
+namespace LabExtended.Patches.Events;
+
+/// <summary>
+/// Provides Harmony patches that customize structure spawning.
+/// </summary>
+public static class SpawningStructurePatch
 {
-    public static class SpawningStructurePatch
+    [HarmonyPatch(typeof(StructureDistributor), nameof(StructureDistributor.SpawnStructure))]
+    private static bool Prefix(StructureDistributor __instance, SpawnableStructure structure, Transform tr, string doorName)
     {
-        [HarmonyPatch(typeof(StructureDistributor), nameof(StructureDistributor.SpawnStructure))]
-        public static bool Prefix(StructureDistributor __instance, SpawnableStructure structure, Transform tr, string doorName)
-        {
-            DoorVariant triggerDoor = null;
+        DoorVariant? triggerDoor = null;
 
-            if (!string.IsNullOrWhiteSpace(doorName) && DoorNametagExtension.NamedDoors.TryGetValue(doorName, out var triggerNameTag))
-                triggerDoor = triggerNameTag.TargetDoor;
+        if (!string.IsNullOrWhiteSpace(doorName) && DoorNametagExtension.NamedDoors.TryGetValue(doorName, out var triggerNameTag))
+            triggerDoor = triggerNameTag.TargetDoor;
 
-            var spawningArgs = new SpawningStructureEventArgs(structure, tr, triggerDoor != null ? Door.Get(triggerDoor) : null);
+        var spawningArgs = new SpawningStructureEventArgs(structure, tr, triggerDoor != null ? Door.Get(triggerDoor) : null);
 
-            if (!ExMapEvents.OnSpawningStructure(spawningArgs))
-                return false;
-
-            var obj = UnityEngine.Object.Instantiate(structure, tr.position, tr.rotation);
-
-            obj.transform.SetParent(tr);
-
-            if (spawningArgs.TriggerDoor is null)
-                __instance.SpawnObject(obj.gameObject);
-            else
-                __instance.RegisterUnspawnedObject(triggerDoor, obj.gameObject);
-
+        if (!ExMapEvents.OnSpawningStructure(spawningArgs))
             return false;
-        }
+
+        var obj = UnityEngine.Object.Instantiate(structure, tr.position, tr.rotation);
+
+        obj.transform.SetParent(tr);
+
+        if (spawningArgs.TriggerDoor == null)
+            __instance.SpawnObject(obj.gameObject);
+        else
+            __instance.RegisterUnspawnedObject(triggerDoor, obj.gameObject);
+
+        return false;
     }
 }

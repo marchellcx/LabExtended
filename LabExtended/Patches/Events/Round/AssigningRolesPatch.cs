@@ -29,8 +29,7 @@ public static class AssigningRolesPatch
     /// </summary>
     public static readonly List<ExPlayer> Players = new();
 
-    private static FastEvent<Action> OnPlayersSpawned { get; } =
-        FastEvents.DefineEvent<Action>(typeof(RoleAssigner), nameof(RoleAssigner.OnPlayersSpawned));
+    private static FastEvent<Action> OnPlayersSpawned { get; } = FastEvents.DefineEvent<Action>(typeof(RoleAssigner), nameof(RoleAssigner.OnPlayersSpawned));
 
     [HarmonyPatch(typeof(RoleAssigner), nameof(RoleAssigner.OnRoundStarted))]
     private static bool Prefix()
@@ -45,8 +44,7 @@ public static class AssigningRolesPatch
         
         Roles.Clear();
         
-        var result = Roles.SelectRoles(Players, null, options,
-            ConfigFile.ServerConfig.GetString("team_respawn_queue", RoleSelector.DefaultTeamQueue));
+        var result = Roles.SelectRoles(Players, null, options, ConfigFile.ServerConfig.GetString("team_respawn_queue", RoleSelector.DefaultTeamQueue));
 
         if (!ExRoundEvents.OnAssigningRoles(new(Roles)))
             return false;

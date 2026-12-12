@@ -1,5 +1,4 @@
-﻿using LabExtended.Attributes;
-using LabExtended.Extensions;
+﻿using LabExtended.Extensions;
 
 #pragma warning disable CS8604 // Possible null reference argument.
 

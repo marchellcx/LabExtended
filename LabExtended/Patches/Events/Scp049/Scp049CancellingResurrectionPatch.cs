@@ -15,107 +15,105 @@ using PlayerRoles.Ragdolls;
 
 using System.Reflection;
 
-namespace LabExtended.Patches.Events.Scp049
+namespace LabExtended.Patches.Events.Scp049;
+
+/// <summary>
+/// Provides patching logic to modify the resurrection behavior of SCP-049 by intercepting and customizing the
+/// server command processing for resurrection attempts.</summary>
+public static class Scp049CancellingResurrectionPatch
 {
     /// <summary>
-    /// Provides patching logic to modify the resurrection behavior of SCP-049 by intercepting and customizing the
-    /// server command processing for resurrection attempts.</summary>
-    public static class Scp049CancellingResurrectionPatch
+    /// Gets a MethodInfo object representing the Prefix method of the Scp049CancellingResurrectionPatch type.
+    /// </summary>
+    public static readonly MethodInfo ReplacementMethod = typeof(Scp049CancellingResurrectionPatch).FindMethod("Prefix");
+
+    /// <summary>
+    /// Gets a MethodInfo object representing the ServerProcessCmd method of the generic RagdollAbilityBase class
+    /// specialized with Scp049Role.
+    /// </summary>
+    public static readonly MethodInfo TargetMethod = typeof(RagdollAbilityBase<>).MakeGenericType(typeof(Scp049Role)).FindMethod("ServerProcessCmd");
+
+    /// <summary>
+    /// Gets or sets the reflection metadata for the method to be patched.
+    /// </summary>
+    public static MethodInfo? PatchMethod;
+
+    /// <summary>
+    /// Gets the global Harmony instance used for patching methods at runtime.
+    /// </summary>
+    public static Harmony Harmony => ApiPatcher.Harmony;
+
+    internal static void Internal_Init()
     {
-        /// <summary>
-        /// Gets a MethodInfo object representing the Prefix method of the Scp049CancellingResurrectionPatch type.
-        /// </summary>
-        public static readonly MethodInfo ReplacementMethod = typeof(Scp049CancellingResurrectionPatch).FindMethod("Prefix");
+        PatchMethod = Harmony.Patch(TargetMethod, new HarmonyMethod(ReplacementMethod));
 
-        /// <summary>
-        /// Gets a MethodInfo object representing the ServerProcessCmd method of the generic RagdollAbilityBase class
-        /// specialized with Scp049Role.
-        /// </summary>
-        public static readonly MethodInfo TargetMethod = typeof(RagdollAbilityBase<>).MakeGenericType(typeof(Scp049Role))
-            .FindMethod("ServerProcessCmd");
+        ApiPatcher.labExPatchCountOffset++;
+    }
 
-        /// <summary>
-        /// Gets or sets the reflection metadata for the method to be patched.
-        /// </summary>
-        public static MethodInfo? PatchMethod;
+    private static bool Prefix(RagdollAbilityBase<Scp049Role> __instance, NetworkReader reader)
+    {
+        if (__instance is not Scp049ResurrectAbility)
+            return true;
 
-        /// <summary>
-        /// Gets the global Harmony instance used for patching methods at runtime.
-        /// </summary>
-        public static Harmony Harmony => ApiPatcher.Harmony;
+        if (!ExPlayer.TryGet(__instance.Owner, out var scp))
+            return true;
 
-        internal static void Internal_Init()
+        var pos = __instance.CastRole.FpcModule.Position;
+        var cur = __instance.CurRagdoll;
+
+        var ragdoll = reader.ReadNetworkBehaviour<DynamicRagdoll>();
+
+        __instance._syncRagdoll = ragdoll;
+
+        if (ragdoll is null)
         {
-            PatchMethod = Harmony.Patch(TargetMethod, new HarmonyMethod(ReplacementMethod));
+            if (!__instance.IsInProgress)
+                return false;
 
-            ApiPatcher.labExPatchCountOffset++;
+            __instance._errorCode = __instance.ServerValidateCancel();
+
+            var cancellingArgs = new Scp049CancellingResurrectionEventArgs(scp, ExPlayer.Get(ragdoll?.Info.OwnerHub!), __instance._errorCode);
+
+            if (!ExScp049Events.OnCancellingResurrection(cancellingArgs) || cancellingArgs.ErrorCode != 0)
+            {
+                __instance.ServerSendRpc(true);
+                return false;
+            }
+
+            __instance.IsInProgress = false;
+
+            ExScp049Events.OnCancelledResurrection(new Scp049CancelledResurrectionEventArgs(scp, ExPlayer.Get(ragdoll?.Info.OwnerHub!)));
+            return false;
         }
-
-        private static bool Prefix(RagdollAbilityBase<Scp049Role> __instance, NetworkReader reader)
+        else
         {
-            if (__instance is not Scp049ResurrectAbility)
-                return true;
+            if (__instance.IsInProgress)
+                return false;
 
-            if (!ExPlayer.TryGet(__instance.Owner, out var scp))
-                return true;
+            if (!__instance.IsCorpseNearby(pos, ragdoll, out var transform))
+                return false;
 
-            var pos = __instance.CastRole.FpcModule.Position;
-            var cur = __instance.CurRagdoll;
+            var curTransform = __instance._ragdollTransform;
+            var curRagdoll = __instance.CurRagdoll;
 
-            var ragdoll = reader.ReadNetworkBehaviour<DynamicRagdoll>();
-
+            __instance._ragdollTransform = transform;
             __instance._syncRagdoll = ragdoll;
+            __instance.CurRagdoll = ragdoll;
+            __instance._errorCode = __instance.ServerValidateBegin(ragdoll);
 
-            if (ragdoll is null)
+            if (__instance._errorCode > 0 || !__instance.ServerValidateAny())
             {
-                if (!__instance.IsInProgress)
-                    return false;
+                __instance._ragdollTransform = curTransform;
+                __instance.CurRagdoll = curRagdoll;
 
-                __instance._errorCode = __instance.ServerValidateCancel();
-
-                var cancellingArgs = new Scp049CancellingResurrectionEventArgs(scp, ExPlayer.Get(ragdoll?.Info.OwnerHub!), __instance._errorCode);
-
-                if (!ExScp049Events.OnCancellingResurrection(cancellingArgs) || cancellingArgs.ErrorCode != 0)
-                {
+                if (__instance._errorCode > 0)
                     __instance.ServerSendRpc(true);
-                    return false;
-                }
 
-                __instance.IsInProgress = false;
-
-                ExScp049Events.OnCancelledResurrection(new Scp049CancelledResurrectionEventArgs(scp, ExPlayer.Get(ragdoll?.Info.OwnerHub!)));
                 return false;
             }
-            else
-            {
-                if (__instance.IsInProgress)
-                    return false;
 
-                if (!__instance.IsCorpseNearby(pos, ragdoll, out var transform))
-                    return false;
-
-                var curTransform = __instance._ragdollTransform;
-                var curRagdoll = __instance.CurRagdoll;
-
-                __instance._ragdollTransform = transform;
-                __instance._syncRagdoll = ragdoll;
-                __instance.CurRagdoll = ragdoll;
-                __instance._errorCode = __instance.ServerValidateBegin(ragdoll);
-
-                if (__instance._errorCode > 0 || !__instance.ServerValidateAny())
-                {
-                    __instance._ragdollTransform = curTransform;
-                    __instance.CurRagdoll = curRagdoll;
-
-                    if (__instance._errorCode > 0)
-                        __instance.ServerSendRpc(true);
-
-                    return false;
-                }
-
-                __instance.IsInProgress = true;
-                return false;
-            }
+            __instance.IsInProgress = true;
+            return false;
         }
     }
 }

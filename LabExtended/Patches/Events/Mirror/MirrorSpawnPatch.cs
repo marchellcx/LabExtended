@@ -10,80 +10,79 @@ using Mirror;
 
 using UnityEngine;
 
-namespace LabExtended.Patches.Events.Mirror
+namespace LabExtended.Patches.Events.Mirror;
+
+/// <summary>
+/// Provides the <see cref="MirrorEvents.Spawning"/> and <see cref="MirrorEvents.Spawned"/> events.
+/// </summary>
+public static class MirrorSpawnPatch
 {
-    /// <summary>
-    /// Provides the <see cref="MirrorEvents.Spawning"/> and <see cref="MirrorEvents.Spawned"/> events.
-    /// </summary>
-    public static class MirrorSpawnPatch
+    [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.SpawnObject), typeof(GameObject), typeof(NetworkConnection))]
+    private static bool Prefix(GameObject obj, NetworkConnection ownerConnection)
     {
-        [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.SpawnObject), typeof(GameObject), typeof(NetworkConnection))]
-        private static bool Prefix(GameObject obj, NetworkConnection ownerConnection)
+        try
         {
-            try
+            if (global::Mirror.Utils.IsPrefab(obj))
+                return false;
+
+            if (!obj.TryGetComponent<NetworkIdentity>(out var identity))
+                return false;
+
+            if (identity.SpawnedFromInstantiate)
+                return false;
+
+            if (NetworkServer.spawned.ContainsKey(identity.netId))
+                return false;
+
+            var spawningEventArgs = MirrorIdentityBooleanEventArgs.Instance;
+
+            spawningEventArgs.IsAllowed = true;
+            spawningEventArgs.Identity = identity;
+
+            if (!MirrorEvents.OnSpawning(spawningEventArgs)) 
+                return false;
+
+            identity.connectionToClient = (NetworkConnectionToClient)ownerConnection;
+
+            if (ownerConnection is LocalConnectionToClient)
+                identity.isOwned = true;
+
+            if (!identity.isServer && identity.netId == 0)
             {
-                if (global::Mirror.Utils.IsPrefab(obj))
-                    return false;
+                identity.isLocalPlayer = NetworkClient.localPlayer == identity;
+                identity.isClient = NetworkClient.active;
 
-                if (!obj.TryGetComponent<NetworkIdentity>(out var identity))
-                    return false;
+                identity.isServer = true;
 
-                if (identity.SpawnedFromInstantiate)
-                    return false;
+                identity.netId = NetworkIdentity.GetNextNetworkId();
 
-                if (NetworkServer.spawned.ContainsKey(identity.netId))
-                    return false;
+                NetworkServer.spawned[identity.netId] = identity;
 
-                var spawningEventArgs = MirrorIdentityBooleanEventArgs.Instance;
-
-                spawningEventArgs.IsAllowed = true;
-                spawningEventArgs.Identity = identity;
-
-                if (!MirrorEvents.OnSpawning(spawningEventArgs)) 
-                    return false;
-
-                identity.connectionToClient = (NetworkConnectionToClient)ownerConnection;
-
-                if (ownerConnection is LocalConnectionToClient)
-                    identity.isOwned = true;
-
-                if (!identity.isServer && identity.netId == 0)
-                {
-                    identity.isLocalPlayer = NetworkClient.localPlayer == identity;
-                    identity.isClient = NetworkClient.active;
-
-                    identity.isServer = true;
-
-                    identity.netId = NetworkIdentity.GetNextNetworkId();
-
-                    NetworkServer.spawned[identity.netId] = identity;
-
-                    identity.OnStartServer();
-                }
-
-                if (NetworkServer.aoi)
-                {
-                    try
-                    {
-                        NetworkServer.aoi.OnSpawned(identity);
-                    }
-                    catch { }
-                }
-
-                NetworkServer.RebuildObservers(identity, true);
-
-                var spawnedEventArgs = MirrorIdentityEventArgs.Instance;
-
-                spawnedEventArgs.Identity = identity;
-
-                MirrorEvents.OnSpawned(spawnedEventArgs);
-            }
-            catch (Exception ex)
-            {
-                ApiLog.Error("NetworkSpawnPatch", $"Failed to spawn network identity:\n{ex.ToColoredString()}");
+                identity.OnStartServer();
             }
 
-            return false;
+            if (NetworkServer.aoi)
+            {
+                try
+                {
+                    NetworkServer.aoi.OnSpawned(identity);
+                }
+                catch { }
+            }
+
+            NetworkServer.RebuildObservers(identity, true);
+
+            var spawnedEventArgs = MirrorIdentityEventArgs.Instance;
+
+            spawnedEventArgs.Identity = identity;
+
+            MirrorEvents.OnSpawned(spawnedEventArgs);
         }
+        catch (Exception ex)
+        {
+            ApiLog.Error("NetworkSpawnPatch", $"Failed to spawn network identity:\n{ex.ToColoredString()}");
+        }
+
+        return false;
     }
 }

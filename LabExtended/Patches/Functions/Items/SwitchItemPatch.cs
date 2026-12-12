@@ -11,101 +11,100 @@ using LabExtended.Core;
 using LabExtended.Events;
 using LabExtended.Events.Player;
 
-namespace LabExtended.Patches.Functions.Items
+namespace LabExtended.Patches.Functions.Items;
+
+/// <summary>
+/// Implements the <see cref="ExPlayerEvents.SelectingItem"/> and <see cref="ExPlayerEvents.SelectedItem"/> events when switching items.
+/// </summary>
+public static class SwitchItemPatch
 {
-    /// <summary>
-    /// Implements the <see cref="ExPlayerEvents.SelectingItem"/> and <see cref="ExPlayerEvents.SelectedItem"/> events when switching items.
-    /// </summary>
-    public static class SwitchItemPatch
+    [HarmonyPatch(typeof(Inventory), nameof(Inventory.ServerSelectItem))]
+    private static bool Prefix(Inventory __instance, ushort itemSerial)
     {
-        [HarmonyPatch(typeof(Inventory), nameof(Inventory.ServerSelectItem))]
-        private static bool Prefix(Inventory __instance, ushort itemSerial)
+        try
         {
-            try
+            if (itemSerial == __instance.CurItem.SerialNumber)
+                return false;
+
+            if (!ExPlayer.TryGet(__instance._hub, out var player))
+                return false;
+
+            if (!player.Toggles.CanSwitchItems)
+                return false;
+
+            ItemBase? curItem =
+                __instance.UserInventory.Items.TryGetValue(__instance.CurItem.SerialNumber, out var curItemBase)
+                    ? curItemBase
+                    : null;
+            
+            ItemBase? newItem =
+                itemSerial != 0 && __instance.UserInventory.Items.TryGetValue(itemSerial, out var newItemBase)
+                    ? newItemBase
+                    : null;
+
+            var prevIdentifier = __instance.NetworkCurItem;
+
+            var switchingArgs = new PlayerSelectingItemEventArgs(player,
+                curItem != null ? Item.Get(curItem) : null!,
+                newItem != null ? Item.Get(newItem) : null!);
+
+            if (!ExPlayerEvents.OnSelectingItem(switchingArgs))
+                return false;
+
+            if (__instance.CurInstance != null && player.Inventory.Snake.Keycard != null &&
+                __instance.CurInstance == player.Inventory.Snake.Keycard)
+                player.Inventory.Snake.Reset(false, true);
+
+            itemSerial = switchingArgs.NextItem?.Serial ?? 0;
+
+            var flag = __instance.CurItem.SerialNumber == 0 ||
+                       __instance.UserInventory.Items.TryGetValue(__instance.CurItem.SerialNumber, out curItem) &&
+                       __instance.CurInstance != null;
+
+            if (itemSerial == 0 || itemSerial == newItem?.ItemSerial ||
+                __instance.UserInventory.Items.TryGetValue(itemSerial, out newItem))
             {
-                if (itemSerial == __instance.CurItem.SerialNumber)
+                if ((__instance.CurItem.SerialNumber != 0 && flag && !curItem!.AllowHolster))
                     return false;
 
-                if (!ExPlayer.TryGet(__instance._hub, out var player))
-                    return false;
-
-                if (!player.Toggles.CanSwitchItems)
-                    return false;
-
-                ItemBase? curItem =
-                    __instance.UserInventory.Items.TryGetValue(__instance.CurItem.SerialNumber, out var curItemBase)
-                        ? curItemBase
-                        : null;
-                
-                ItemBase? newItem =
-                    itemSerial != 0 && __instance.UserInventory.Items.TryGetValue(itemSerial, out var newItemBase)
-                        ? newItemBase
-                        : null;
-
-                var prevIdentifier = __instance.NetworkCurItem;
-
-                var switchingArgs = new PlayerSelectingItemEventArgs(player,
-                    curItem != null ? Item.Get(curItem) : null!,
-                    newItem != null ? Item.Get(newItem) : null!);
-
-                if (!ExPlayerEvents.OnSelectingItem(switchingArgs))
-                    return false;
-
-                if (__instance.CurInstance != null && player.Inventory.Snake.Keycard != null &&
-                    __instance.CurInstance == player.Inventory.Snake.Keycard)
-                    player.Inventory.Snake.Reset(false, true);
-
-                itemSerial = switchingArgs.NextItem?.Serial ?? 0;
-
-                var flag = __instance.CurItem.SerialNumber == 0 ||
-                           __instance.UserInventory.Items.TryGetValue(__instance.CurItem.SerialNumber, out curItem) &&
-                           __instance.CurInstance != null;
-
-                if (itemSerial == 0 || itemSerial == newItem?.ItemSerial ||
-                    __instance.UserInventory.Items.TryGetValue(itemSerial, out newItem))
+                if (itemSerial == 0)
                 {
-                    if ((__instance.CurItem.SerialNumber != 0 && flag && !curItem!.AllowHolster))
-                        return false;
-
-                    if (itemSerial == 0)
-                    {
-                        __instance.NetworkCurItem = ItemIdentifier.None;
-                        __instance.CurInstance = null;
-
-                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
-
-                        ExPlayerEvents.OnSelectedItem(selectedArgs);
-                    }
-                    else
-                    {
-                        __instance.NetworkCurItem = new ItemIdentifier(newItem!.ItemTypeId, itemSerial);
-                        __instance.CurInstance = newItem;
-
-                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
-
-                        ExPlayerEvents.OnSelectedItem(selectedArgs);
-                    }
-                }
-                else if (!flag)
-                {
-                    if (!switchingArgs.IsAllowed)
-                        return false;
-                    
-                    __instance.CurItem = ItemIdentifier.None;
+                    __instance.NetworkCurItem = ItemIdentifier.None;
                     __instance.CurInstance = null;
 
                     var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
 
                     ExPlayerEvents.OnSelectedItem(selectedArgs);
                 }
-                
-                return false;
+                else
+                {
+                    __instance.NetworkCurItem = new ItemIdentifier(newItem!.ItemTypeId, itemSerial);
+                    __instance.CurInstance = newItem;
+
+                    var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
+
+                    ExPlayerEvents.OnSelectedItem(selectedArgs);
+                }
             }
-            catch (Exception ex)
+            else if (!flag)
             {
-                ApiLog.Error("SwitchItemPatch", ex);
-                return true;
+                if (!switchingArgs.IsAllowed)
+                    return false;
+                
+                __instance.CurItem = ItemIdentifier.None;
+                __instance.CurInstance = null;
+
+                var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
+
+                ExPlayerEvents.OnSelectedItem(selectedArgs);
             }
+            
+            return false;
+        }
+        catch (Exception ex)
+        {
+            ApiLog.Error("SwitchItemPatch", ex);
+            return true;
         }
     }
 }

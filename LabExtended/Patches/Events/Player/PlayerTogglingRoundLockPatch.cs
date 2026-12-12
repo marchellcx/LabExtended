@@ -16,8 +16,7 @@ namespace LabExtended.Patches.Events.Player;
 public static class PlayerTogglingRoundLockPatch
 {
     [HarmonyPatch(typeof(RoundLockCommand), nameof(RoundLockCommand.Execute))]
-    private static bool Prefix(ArraySegment<string> arguments, ICommandSender sender, out string response,
-        ref bool __result)
+    private static bool Prefix(ArraySegment<string> arguments, ICommandSender sender, out string response, ref bool __result)
     {
         if (!sender.CheckPermission(PlayerPermissions.RoundEvents, out response))
             return __result = false;

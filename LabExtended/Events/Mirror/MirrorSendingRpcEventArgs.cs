@@ -2,41 +2,40 @@
 
 using Mirror;
 
-namespace LabExtended.Events.Mirror
+namespace LabExtended.Events.Mirror;
+
+/// <summary>
+/// Gets called before an RPC is sent to a player.
+/// </summary>
+public class MirrorSendingRpcEventArgs : MirrorIdentityBooleanEventArgs
 {
     /// <summary>
-    /// Gets called before an RPC is sent to a player.
+    /// Gets the singleton instance of the <see cref="MirrorSendingRpcEventArgs"/> class.
     /// </summary>
-    public class MirrorSendingRpcEventArgs : MirrorIdentityBooleanEventArgs
-    {
-        /// <summary>
-        /// Gets the singleton instance of the <see cref="MirrorSendingRpcEventArgs"/> class.
-        /// </summary>
-        internal static MirrorSendingRpcEventArgs Singleton { get; } = new();
+    internal static MirrorSendingRpcEventArgs Singleton { get; } = new();
 
-        /// <summary>
-        /// Gets the player who will receive the RPC.
-        /// </summary>
-        public ExPlayer Player { get; internal set; }
+    /// <summary>
+    /// Gets the player who will receive the RPC.
+    /// </summary>
+    public ExPlayer Player { get; internal set; }
 
-        /// <summary>
-        /// Gets or sets the writer which contains the data of the RPC.
-        /// </summary>
-        public NetworkWriter Writer { get; set; }
+    /// <summary>
+    /// Gets or sets the writer which contains the data of the RPC.
+    /// </summary>
+    public NetworkWriter Writer { get; set; }
 
-        /// <summary>
-        /// Gets the behaviour sending the RPC.
-        /// </summary>
-        public NetworkBehaviour Behaviour { get; internal set; }
+    /// <summary>
+    /// Gets the behaviour sending the RPC.
+    /// </summary>
+    public NetworkBehaviour Behaviour { get; internal set; }
 
-        /// <summary>
-        /// Gets the hash of the RPC method name.
-        /// </summary>
-        public int RpcHash { get; internal set; }
+    /// <summary>
+    /// Gets the hash of the RPC method name.
+    /// </summary>
+    public int RpcHash { get; internal set; }
 
-        /// <summary>
-        /// Gets the full name of the RPC method.
-        /// </summary>
-        public string RpcName { get; internal set; }
-    }
+    /// <summary>
+    /// Gets the full name of the RPC method.
+    /// </summary>
+    public string RpcName { get; internal set; }
 }

@@ -98,6 +98,8 @@ public static class ApiPatcher
                             continue;
                         }
 
+                        ValidatePatchMethod(method, targetMethod);
+
                         var patchMethod = Harmony.Patch(targetMethod,
                             isPrefix ? new HarmonyMethod(method) : null,
                             isPostfix ? new HarmonyMethod(method) : null,
@@ -183,6 +185,23 @@ public static class ApiPatcher
         Harmony.Unpatch(originalMethod, patchMethod);
         
         Patches.Remove(patchMethod);
+    }
+
+    private static void ValidatePatchMethod(MethodInfo patchMethod, MethodBase targetMethod)
+    {
+        if (targetMethod.DeclaringType is null)
+            return;
+
+        var instanceParameter = patchMethod.GetParameters()
+            .FirstOrDefault(parameter => parameter.Name == "__instance");
+
+        if (instanceParameter is not null
+            && !instanceParameter.ParameterType.IsAssignableFrom(targetMethod.DeclaringType)
+            && targetMethod.DeclaringType != typeof(object))
+        {
+            ApiLog.Warn("API Patcher",
+                $"Patch &1{patchMethod.GetMemberName()}&r has __instance type &1{instanceParameter.ParameterType.Name}&r, which is incompatible with target &1{targetMethod.DeclaringType.Name}&r.");
+        }
     }
 
     private static MethodBase GetTargetMethod(HarmonyMethod method)

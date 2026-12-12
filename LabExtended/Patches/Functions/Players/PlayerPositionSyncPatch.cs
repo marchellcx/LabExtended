@@ -15,196 +15,195 @@ using PlayerRoles.Visibility;
 
 using UnityEngine;
 
-namespace LabExtended.Patches.Functions.Players
+namespace LabExtended.Patches.Functions.Players;
+
+/// <summary>
+/// Provides patches and extension points for synchronizing player positions and roles during network updates.
+/// </summary>
+/// <remarks>This static class enables customization of player role synchronization by exposing the
+/// RoleSyncEvent event, allowing external handlers to influence how role data is sent during position updates. It is
+/// intended for use with the FpcServerPositionDistributor's update cycle and is typically used in multiplayer
+/// scenarios where custom visibility or role logic is required.</remarks>
+public static class PlayerPositionSyncPatch
 {
     /// <summary>
-    /// Provides patches and extension points for synchronizing player positions and roles during network updates.
+    /// Occurs when a player's role is being synchronized, allowing subscribers to modify or override the role
+    /// assignment before it is finalized.
     /// </summary>
-    /// <remarks>This static class enables customization of player role synchronization by exposing the
-    /// RoleSyncEvent event, allowing external handlers to influence how role data is sent during position updates. It is
-    /// intended for use with the FpcServerPositionDistributor's update cycle and is typically used in multiplayer
-    /// scenarios where custom visibility or role logic is required.</remarks>
-    public static class PlayerPositionSyncPatch
+    /// <remarks>Subscribers can use this event to inspect or change the role that will be assigned to
+    /// a player during synchronization. The event provides the source and target players, the original role, a
+    /// network writer for additional data, and expects a RoleTypeId to be returned, which determines the final role
+    /// assigned. If no handlers are attached, the original role is used.</remarks>
+    public static event Func<ExPlayer, ExPlayer, RoleTypeId, NetworkWriter, RoleTypeId>? RoleSyncEvent;
+
+    /// <summary>
+    /// Invokes the RoleSyncEvent delegate to synchronize role information between players.
+    /// </summary>
+    /// <remarks>If RoleSyncEvent is not assigned, the method returns null. This method is typically
+    /// used to propagate role changes or updates between players over the network.</remarks>
+    /// <param name="source">The player initiating the role synchronization event.</param>
+    /// <param name="target">The target player whose role information is being synchronized.</param>
+    /// <param name="role">The role to be synchronized for the target player.</param>
+    /// <param name="writer">The network writer used to serialize event data for transmission.</param>
+    /// <returns>The RoleTypeId value returned by the RoleSyncEvent delegate if invoked; otherwise, null.</returns>
+    public static RoleTypeId? InvokeEvent(ExPlayer source, ExPlayer target, RoleTypeId role, NetworkWriter writer)
     {
-        /// <summary>
-        /// Occurs when a player's role is being synchronized, allowing subscribers to modify or override the role
-        /// assignment before it is finalized.
-        /// </summary>
-        /// <remarks>Subscribers can use this event to inspect or change the role that will be assigned to
-        /// a player during synchronization. The event provides the source and target players, the original role, a
-        /// network writer for additional data, and expects a RoleTypeId to be returned, which determines the final role
-        /// assigned. If no handlers are attached, the original role is used.</remarks>
-        public static event Func<ExPlayer, ExPlayer, RoleTypeId, NetworkWriter, RoleTypeId>? RoleSyncEvent;
+        return RoleSyncEvent?.Invoke(source, target, role, writer);
+    }
 
-        /// <summary>
-        /// Invokes the RoleSyncEvent delegate to synchronize role information between players.
-        /// </summary>
-        /// <remarks>If RoleSyncEvent is not assigned, the method returns null. This method is typically
-        /// used to propagate role changes or updates between players over the network.</remarks>
-        /// <param name="source">The player initiating the role synchronization event.</param>
-        /// <param name="target">The target player whose role information is being synchronized.</param>
-        /// <param name="role">The role to be synchronized for the target player.</param>
-        /// <param name="writer">The network writer used to serialize event data for transmission.</param>
-        /// <returns>The RoleTypeId value returned by the RoleSyncEvent delegate if invoked; otherwise, null.</returns>
-        public static RoleTypeId? InvokeEvent(ExPlayer source, ExPlayer target, RoleTypeId role, NetworkWriter writer)
-        {
-            return RoleSyncEvent?.Invoke(source, target, role, writer);
-        }
-
-        [HarmonyPatch(typeof(FpcServerPositionDistributor), nameof(FpcServerPositionDistributor.LateUpdate))]
-        private static bool Prefix()
-        {
-            if (!StaticUnityMethods.IsPlaying)
-                return false;
-
-            FpcServerPositionDistributor._sendCooldown += Time.deltaTime;
-
-            if (FpcServerPositionDistributor._sendCooldown < FpcServerPositionDistributor.SendRate) 
-                return false;
-
-            FpcServerPositionDistributor._sendCooldown -= FpcServerPositionDistributor.SendRate;
-
-            for (var x = 0; x < ExPlayer.Count; x++)
-            {
-                var player = ExPlayer.Players[x];
-
-                if (player?.ReferenceHub == null 
-                    || player.InstanceMode == CentralAuth.ClientInstanceMode.Unverified 
-                    || player.ReferenceHub.isLocalPlayer) 
-                    continue;
-
-                if (!player.Toggles.ShouldReceivePositions)
-                    continue;
-
-                Sync(player);
-            }
-
+    [HarmonyPatch(typeof(FpcServerPositionDistributor), nameof(FpcServerPositionDistributor.LateUpdate))]
+    private static bool Prefix()
+    {
+        if (!StaticUnityMethods.IsPlaying)
             return false;
+
+        FpcServerPositionDistributor._sendCooldown += Time.deltaTime;
+
+        if (FpcServerPositionDistributor._sendCooldown < FpcServerPositionDistributor.SendRate) 
+            return false;
+
+        FpcServerPositionDistributor._sendCooldown -= FpcServerPositionDistributor.SendRate;
+
+        for (var x = 0; x < ExPlayer.Count; x++)
+        {
+            var player = ExPlayer.Players[x];
+
+            if (player?.ReferenceHub == null 
+                || player.InstanceMode == CentralAuth.ClientInstanceMode.Unverified 
+                || player.ReferenceHub.isLocalPlayer) 
+                continue;
+
+            if (!player.Toggles.ShouldReceivePositions)
+                continue;
+
+            Sync(player);
         }
 
-        private static void Sync(ExPlayer receiver)
+        return false;
+    }
+
+    private static void Sync(ExPlayer receiver)
+    {
+        using (var writer = NetworkWriterPool.Get())
         {
-            using (var writer = NetworkWriterPool.Get())
+            writer.WriteMessageId<FpcPositionMessage>();
+
+            ushort count = 0;
+
+            var customVisibilityRole = receiver.ReferenceHub.roleManager.CurrentRole as ICustomVisibilityRole;
+
+            for (var x = 0; x < ExPlayer.AllCount; x++)
             {
-                writer.WriteMessageId<FpcPositionMessage>();
+                var player = ExPlayer.AllPlayers[x];
 
-                ushort count = 0;
+                if (player?.ReferenceHub == null) 
+                    continue;
 
-                var customVisibilityRole = receiver.ReferenceHub.roleManager.CurrentRole as ICustomVisibilityRole;
+                if (!player.Toggles.ShouldSendPosition)
+                    continue;
 
-                for (var x = 0; x < ExPlayer.AllCount; x++)
+                if (player.ReferenceHub.isLocalPlayer || (player.ReferenceHub.netId == receiver.ReferenceHub.netId && !player.Toggles.ShouldReceiveOwnPosition)) 
+                    continue;
+
+                var fpcRole = player.ReferenceHub.roleManager.CurrentRole as IFpcRole;
+
+                if (fpcRole == null) 
+                    continue;
+
+                var isInvisible = customVisibilityRole?.VisibilityController != null && !customVisibilityRole.VisibilityController.ValidateVisibility(player.ReferenceHub);
+
+                if (!isInvisible)
                 {
-                    var player = ExPlayer.AllPlayers[x];
-
-                    if (player?.ReferenceHub == null) 
-                        continue;
-
-                    if (!player.Toggles.ShouldSendPosition)
-                        continue;
-
-                    if (player.ReferenceHub.isLocalPlayer || (player.ReferenceHub.netId == receiver.ReferenceHub.netId && !player.Toggles.ShouldReceiveOwnPosition)) 
-                        continue;
-
-                    var fpcRole = player.ReferenceHub.roleManager.CurrentRole as IFpcRole;
-
-                    if (fpcRole == null) 
-                        continue;
-
-                    var isInvisible = customVisibilityRole?.VisibilityController != null && !customVisibilityRole.VisibilityController.ValidateVisibility(player.ReferenceHub);
-
-                    if (!isInvisible)
+                    if ((ExPlayer.GhostedFlags & player.GhostBit) != 0)
                     {
-                        if ((ExPlayer.GhostedFlags & player.GhostBit) != 0)
-                        {
-                            isInvisible = true;
-                        }
-                        else if ((player.PersonalGhostFlags & receiver.GhostBit) != 0)
-                        {
-                            isInvisible = true;
-                        }
+                        isInvisible = true;
                     }
-                    
-                    var validatedVisibilityEventArgs = new PlayerValidatedVisibilityEventArgs(receiver.ReferenceHub, player.ReferenceHub, !isInvisible);
-
-                    PlayerEvents.OnValidatedVisibility(validatedVisibilityEventArgs);
-
-                    isInvisible = !validatedVisibilityEventArgs.IsVisible;
-
-                    var newSyncData = GetNewSyncData(receiver, player, fpcRole.FpcModule, isInvisible);
-
-                    if (!isInvisible)
+                    else if ((player.PersonalGhostFlags & receiver.GhostBit) != 0)
                     {
-                        FpcServerPositionDistributor._bufferPlayerIDs[count] = player.ReferenceHub.PlayerId;
-                        FpcServerPositionDistributor._bufferSyncData[count] = newSyncData;
-
-                        count++;
+                        isInvisible = true;
                     }
+                }
+                
+                var validatedVisibilityEventArgs = new PlayerValidatedVisibilityEventArgs(receiver.ReferenceHub, player.ReferenceHub, !isInvisible);
 
-                    var role = FpcServerPositionDistributor.GetVisibleRole(receiver.ReferenceHub, player.ReferenceHub);
-                    var roleWriter = NetworkWriterPool.Get();
+                PlayerEvents.OnValidatedVisibility(validatedVisibilityEventArgs);
 
-                    var baseRoleSyncResult = FpcServerPositionDistributor._roleSyncEvent?.Invoke(player.ReferenceHub, receiver.ReferenceHub, role, roleWriter);
-                    var roleSyncResult = RoleSyncEvent?.Invoke(player, receiver, role, roleWriter);
+                isInvisible = !validatedVisibilityEventArgs.IsVisible;
 
-                    if (baseRoleSyncResult != null) role = baseRoleSyncResult.Value;
-                    if (roleSyncResult != null) role = roleSyncResult.Value;
+                var newSyncData = GetNewSyncData(receiver, player, fpcRole.FpcModule, isInvisible);
 
-                    if (player.Role.FakedList.HasGlobalValue) role = player.Role.FakedList.GlobalValue;
-                    if (player.Role.FakedList.TryGetValue(receiver, out var recvValue)) role = recvValue;
+                if (!isInvisible)
+                {
+                    FpcServerPositionDistributor._bufferPlayerIDs[count] = player.ReferenceHub.PlayerId;
+                    FpcServerPositionDistributor._bufferSyncData[count] = newSyncData;
 
-                    if (player.Role.CustomRole != null) 
-                        role = player.Role.CustomRole.GetAppearance(player, receiver, role, ref player.Role.customRoleData);
-
-                    if (!player.ReferenceHub.roleManager.PreviouslySentRole.TryGetValue(receiver.ReferenceHub.netId, out var previousRole) || previousRole != role)
-                        FpcServerPositionDistributor.SendRole(receiver.ReferenceHub, player.ReferenceHub, role, roleWriter);
-
-                    NetworkWriterPool.Return(roleWriter);
+                    count++;
                 }
 
-                writer.WriteUShort(count);
+                var role = FpcServerPositionDistributor.GetVisibleRole(receiver.ReferenceHub, player.ReferenceHub);
+                var roleWriter = NetworkWriterPool.Get();
 
-                for (var i = 0; i < count; i++)
-                {
-                    writer.WriteRecyclablePlayerId(new RecyclablePlayerId(FpcServerPositionDistributor._bufferPlayerIDs[i]));
+                var baseRoleSyncResult = FpcServerPositionDistributor._roleSyncEvent?.Invoke(player.ReferenceHub, receiver.ReferenceHub, role, roleWriter);
+                var roleSyncResult = RoleSyncEvent?.Invoke(player, receiver, role, roleWriter);
 
-                    FpcServerPositionDistributor._bufferSyncData[i].Write(writer);
-                }
+                if (baseRoleSyncResult != null) role = baseRoleSyncResult.Value;
+                if (roleSyncResult != null) role = roleSyncResult.Value;
 
-                receiver.Send(writer.ToArraySegment());
+                if (player.Role.FakedList.HasGlobalValue) role = player.Role.FakedList.GlobalValue;
+                if (player.Role.FakedList.TryGetValue(receiver, out var recvValue)) role = recvValue;
+
+                if (player.Role.CustomRole != null) 
+                    role = player.Role.CustomRole.GetAppearance(player, receiver, role, ref player.Role.customRoleData);
+
+                if (!player.ReferenceHub.roleManager.PreviouslySentRole.TryGetValue(receiver.ReferenceHub.netId, out var previousRole) || previousRole != role)
+                    FpcServerPositionDistributor.SendRole(receiver.ReferenceHub, player.ReferenceHub, role, roleWriter);
+
+                NetworkWriterPool.Return(roleWriter);
             }
-        }
 
-        private static FpcSyncData GetNewSyncData(ExPlayer receiver, ExPlayer target, FirstPersonMovementModule fpmm, bool isInvisible)
-        {
-            var position = fpmm.RelativePosition;
+            writer.WriteUShort(count);
 
-            if (target.Position.FakedList.HasGlobalValue)
-                position = new(target.Position.FakedList.GlobalValue);
-            else if (target.Position.FakedList.TryGetValue(receiver, out var recvValue))
-                position = new(recvValue);
-
-            var prevSyncData = GetPrevSyncData(receiver, target);
-
-            var fpcSyncData = isInvisible 
-                ? default 
-                : new FpcSyncData(prevSyncData, fpmm.SyncMovementState, fpmm.IsGrounded, position, fpmm.MouseLook);
-
-            FpcServerPositionDistributor.PreviouslySent[receiver.ReferenceHub.netId][target.ReferenceHub.netId] = fpcSyncData;
-            return fpcSyncData;
-        }
-
-        private static FpcSyncData GetPrevSyncData(ExPlayer receiver, ExPlayer target)
-        {
-            if (!FpcServerPositionDistributor.PreviouslySent.TryGetValue(receiver.ReferenceHub.netId, out var dictionary))
+            for (var i = 0; i < count; i++)
             {
-                FpcServerPositionDistributor.PreviouslySent.Add(receiver.ReferenceHub.netId, new Dictionary<uint, FpcSyncData>());
-                return default;
+                writer.WriteRecyclablePlayerId(new RecyclablePlayerId(FpcServerPositionDistributor._bufferPlayerIDs[i]));
+
+                FpcServerPositionDistributor._bufferSyncData[i].Write(writer);
             }
 
-            if (!dictionary.TryGetValue(target.ReferenceHub.netId, out var fpcSyncData))
-                return default;
-
-            return fpcSyncData;
+            receiver.Send(writer.ToArraySegment());
         }
+    }
+
+    private static FpcSyncData GetNewSyncData(ExPlayer receiver, ExPlayer target, FirstPersonMovementModule fpmm, bool isInvisible)
+    {
+        var position = fpmm.RelativePosition;
+
+        if (target.Position.FakedList.HasGlobalValue)
+            position = new(target.Position.FakedList.GlobalValue);
+        else if (target.Position.FakedList.TryGetValue(receiver, out var recvValue))
+            position = new(recvValue);
+
+        var prevSyncData = GetPrevSyncData(receiver, target);
+
+        var fpcSyncData = isInvisible 
+            ? default 
+            : new FpcSyncData(prevSyncData, fpmm.SyncMovementState, fpmm.IsGrounded, position, fpmm.MouseLook);
+
+        FpcServerPositionDistributor.PreviouslySent[receiver.ReferenceHub.netId][target.ReferenceHub.netId] = fpcSyncData;
+        return fpcSyncData;
+    }
+
+    private static FpcSyncData GetPrevSyncData(ExPlayer receiver, ExPlayer target)
+    {
+        if (!FpcServerPositionDistributor.PreviouslySent.TryGetValue(receiver.ReferenceHub.netId, out var dictionary))
+        {
+            FpcServerPositionDistributor.PreviouslySent.Add(receiver.ReferenceHub.netId, new Dictionary<uint, FpcSyncData>());
+            return default;
+        }
+
+        if (!dictionary.TryGetValue(target.ReferenceHub.netId, out var fpcSyncData))
+            return default;
+
+        return fpcSyncData;
     }
 }

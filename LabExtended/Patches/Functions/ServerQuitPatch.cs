@@ -14,9 +14,7 @@ namespace LabExtended.Patches.Functions;
 public static class ServerQuitPatch
 {
     [HarmonyPatch(typeof(ServerConsole), nameof(ServerConsole.OnApplicationQuit))]
-    public static IEnumerable<CodeInstruction> Transpiler(ILGenerator generator, 
-        IEnumerable<CodeInstruction> instructions,
-        MethodBase originalMethod)
+    public static IEnumerable<CodeInstruction> Transpiler(ILGenerator generator, IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
     {
         return generator.RunTranspiler(instructions, originalMethod, ctx =>
         {

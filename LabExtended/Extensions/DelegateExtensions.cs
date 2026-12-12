@@ -1,6 +1,7 @@
 ﻿using LabExtended.Core;
 
 namespace LabExtended.Extensions;
+
 /// <summary>
 /// Extensions for delegates.
 /// </summary>

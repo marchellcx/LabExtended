@@ -5,77 +5,76 @@ using LabExtended.Events.Mirror;
 
 using Mirror;
 
-namespace LabExtended.Patches.Events.Mirror
+namespace LabExtended.Patches.Events.Mirror;
+
+/// <summary>
+/// Implements the <see cref="MirrorEvents.SerializingBehaviour"/> and <see cref="MirrorEvents.SerializedBehaviour"/> events.
+/// </summary>
+public static class MirrorBehaviourSerializePatch
 {
-    /// <summary>
-    /// Implements the <see cref="MirrorEvents.SerializingBehaviour"/> and <see cref="MirrorEvents.SerializedBehaviour"/> events.
-    /// </summary>
-    public static class MirrorBehaviourSerializePatch
+    [HarmonyPatch(typeof(NetworkIdentity), nameof(NetworkIdentity.SerializeServer))]
+    private static bool Prefix(NetworkIdentity __instance, bool initialState, NetworkWriter ownerWriter, NetworkWriter observersWriter)
     {
-        [HarmonyPatch(typeof(NetworkIdentity), nameof(NetworkIdentity.SerializeServer))]
-        private static bool Prefix(NetworkIdentity __instance, bool initialState, NetworkWriter ownerWriter, NetworkWriter observersWriter)
+        __instance.ValidateComponents();
+
+        var behaviours = __instance.NetworkBehaviours;
+        var dirtyBits = __instance.ServerDirtyMasks(initialState);
+         
+        var ownerDirtyBits = dirtyBits.Item1;
+        var observersDirtyBits = dirtyBits.Item2;
+
+        if (ownerDirtyBits != 0)
+            Compression.CompressVarUInt(ownerWriter, ownerDirtyBits);
+
+        if (observersDirtyBits != 0)
+            Compression.CompressVarUInt(observersWriter, observersDirtyBits);
+
+        if (ownerDirtyBits != 0 || observersDirtyBits != 0)
         {
-            __instance.ValidateComponents();
-
-            var behaviours = __instance.NetworkBehaviours;
-            var dirtyBits = __instance.ServerDirtyMasks(initialState);
-             
-            var ownerDirtyBits = dirtyBits.Item1;
-            var observersDirtyBits = dirtyBits.Item2;
-
-            if (ownerDirtyBits != 0)
-                Compression.CompressVarUInt(ownerWriter, ownerDirtyBits);
-
-            if (observersDirtyBits != 0)
-                Compression.CompressVarUInt(observersWriter, observersDirtyBits);
-
-            if (ownerDirtyBits != 0 || observersDirtyBits != 0)
+            for (var i = 0; i < behaviours.Length; i++)
             {
-                for (var i = 0; i < behaviours.Length; i++)
+                var behaviour = behaviours[i];
+
+                var isOwnerDirty = NetworkIdentity.IsDirty(ownerDirtyBits, i);
+                var isObserversDirty = NetworkIdentity.IsDirty(observersDirtyBits, i);
+
+                if (isOwnerDirty || isObserversDirty)
                 {
-                    var behaviour = behaviours[i];
+                    using var writer = NetworkWriterPool.Get();
 
-                    var isOwnerDirty = NetworkIdentity.IsDirty(ownerDirtyBits, i);
-                    var isObserversDirty = NetworkIdentity.IsDirty(observersDirtyBits, i);
+                    var serializingBehaviourEventArgs = MirrorSerializingBehaviourEventArgs.Singleton;
 
-                    if (isOwnerDirty || isObserversDirty)
-                    {
-                        using var writer = NetworkWriterPool.Get();
+                    serializingBehaviourEventArgs.IsAllowed = true;
+                    serializingBehaviourEventArgs.Identity = __instance;
+                    serializingBehaviourEventArgs.Writer = writer;
+                    serializingBehaviourEventArgs.Behaviour = behaviour;
 
-                        var serializingBehaviourEventArgs = MirrorSerializingBehaviourEventArgs.Singleton;
+                    if (MirrorEvents.OnSerializingBehaviour(serializingBehaviourEventArgs))
+                        behaviour.Serialize(writer, initialState);
 
-                        serializingBehaviourEventArgs.IsAllowed = true;
-                        serializingBehaviourEventArgs.Identity = __instance;
-                        serializingBehaviourEventArgs.Writer = writer;
-                        serializingBehaviourEventArgs.Behaviour = behaviour;
+                    var segment = writer.ToArraySegment();
 
-                        if (MirrorEvents.OnSerializingBehaviour(serializingBehaviourEventArgs))
-                            behaviour.Serialize(writer, initialState);
+                    if (isOwnerDirty)
+                        ownerWriter.WriteBytes(segment.Array, segment.Offset, segment.Count);
 
-                        var segment = writer.ToArraySegment();
+                    if (isObserversDirty)
+                        observersWriter.WriteBytes(segment.Array, segment.Offset, segment.Count);
 
-                        if (isOwnerDirty)
-                            ownerWriter.WriteBytes(segment.Array, segment.Offset, segment.Count);
+                    var serializedBehaviourEventArgs = MirrorSerializedBehaviourEventArgs.Singleton;
 
-                        if (isObserversDirty)
-                            observersWriter.WriteBytes(segment.Array, segment.Offset, segment.Count);
+                    serializedBehaviourEventArgs.Identity = __instance;
+                    serializedBehaviourEventArgs.Writer = writer;
+                    serializedBehaviourEventArgs.Behaviour = behaviour;
+                    serializedBehaviourEventArgs.ResetBits = !initialState;
 
-                        var serializedBehaviourEventArgs = MirrorSerializedBehaviourEventArgs.Singleton;
+                    MirrorEvents.OnSerializedBehaviour(serializedBehaviourEventArgs);
 
-                        serializedBehaviourEventArgs.Identity = __instance;
-                        serializedBehaviourEventArgs.Writer = writer;
-                        serializedBehaviourEventArgs.Behaviour = behaviour;
-                        serializedBehaviourEventArgs.ResetBits = !initialState;
-
-                        MirrorEvents.OnSerializedBehaviour(serializedBehaviourEventArgs);
-
-                        if (serializedBehaviourEventArgs.ResetBits)
-                            behaviour.ClearAllDirtyBits();
-                    }
+                    if (serializedBehaviourEventArgs.ResetBits)
+                        behaviour.ClearAllDirtyBits();
                 }
             }
-
-            return false;
         }
+
+        return false;
     }
 }

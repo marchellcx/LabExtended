@@ -4,7 +4,7 @@ namespace LabExtended.Core.Pooling.Pools;
 /// Provides a pool for managing reusable objects of type T, enabling efficient allocation and reuse to minimize object
 /// creation overhead.
 /// </summary>
-/// <remarks>ObjectPool<T> is typically used to reduce memory allocations and improve performance in scenarios
+/// <remarks>ObjectPool{T} is typically used to reduce memory allocations and improve performance in scenarios
 /// where objects are frequently created and destroyed. The pool automatically manages the lifecycle of pooled objects,
 /// invoking appropriate callbacks when objects are rented, returned, or constructed. Use the Shared property to access
 /// a thread-safe, shared instance of the pool for a given type.</remarks>

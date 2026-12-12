@@ -1,6 +1,4 @@
-﻿using LabExtended.Attributes;
-
-namespace LabExtended.Utilities;
+﻿namespace LabExtended.Utilities;
 
 /// <summary>
 /// Utilities used for thread management.

@@ -3,7 +3,6 @@ using InventorySystem.Items.Firearms;
 using InventorySystem.Items.Firearms.Modules;
 
 using LabExtended.Events;
-using LabExtended.Attributes;
 
 using LabExtended.Core;
 using LabExtended.Core.Pooling.Pools;

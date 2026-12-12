@@ -31,8 +31,7 @@ namespace LabExtended.Patches.Functions.Items;
 public static class PickupWeightPatches
 {
     [HarmonyPatch(typeof(PickupRippleTrigger), nameof(PickupRippleTrigger.OnCollided))]
-    private static bool RippleOnCollidedPrefix(PickupRippleTrigger __instance, CollisionDetectionPickup cdp,
-        Collision collision)
+    private static bool RippleOnCollidedPrefix(PickupRippleTrigger __instance, CollisionDetectionPickup cdp, Collision collision)
     {
         if (!PickupRippleTrigger._anyInstances)
             return false;

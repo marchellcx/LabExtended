@@ -9,94 +9,93 @@ using Mirror;
 
 using UnityEngine;
 
-namespace LabExtended.Patches.Events.Mirror
+namespace LabExtended.Patches.Events.Mirror;
+
+/// <summary>
+/// Provides the <see cref="MirrorEvents.Destroying"/> and <see cref="MirrorEvents.Destroyed"/> patches.
+/// </summary>
+public static class MirrorDestroyPatch
 {
-    /// <summary>
-    /// Provides the <see cref="MirrorEvents.Destroying"/> and <see cref="MirrorEvents.Destroyed"/> patches.
-    /// </summary>
-    public static class MirrorDestroyPatch
+    [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.DestroyObject), typeof(NetworkIdentity), typeof(NetworkServer.DestroyMode))]
+    private static bool Prefix(NetworkIdentity identity, NetworkServer.DestroyMode mode)
     {
-        [HarmonyPatch(typeof(NetworkServer), nameof(NetworkServer.DestroyObject), typeof(NetworkIdentity), typeof(NetworkServer.DestroyMode))]
-        private static bool Prefix(NetworkIdentity identity, NetworkServer.DestroyMode mode)
+        try
         {
-            try
+            var destroyingArgs = MirrorDestroyingIdentityEventArgs.Singleton;
+
+            destroyingArgs.IsAllowed = true;
+            destroyingArgs.Mode = mode;
+            destroyingArgs.Identity = identity;
+
+            if (MirrorEvents.OnDestroying(destroyingArgs))
             {
-                var destroyingArgs = MirrorDestroyingIdentityEventArgs.Singleton;
-
-                destroyingArgs.IsAllowed = true;
-                destroyingArgs.Mode = mode;
-                destroyingArgs.Identity = identity;
-
-                if (MirrorEvents.OnDestroying(destroyingArgs))
+                if (NetworkServer.active && NetworkServer.aoi)
                 {
-                    if (NetworkServer.active && NetworkServer.aoi)
+                    try
                     {
-                        try
-                        {
-                            NetworkServer.aoi.OnDestroyed(identity);
-                        }
-                        catch (Exception ex)
-                        {
-                            Debug.LogException(ex);
-                        }
+                        NetworkServer.aoi.OnDestroyed(identity);
                     }
-
-                    NetworkServer.spawned.Remove(identity.netId);
-
-                    identity.connectionToClient?.RemoveOwnedObject(identity);
-
-                    NetworkServer.SendToObservers(identity, new ObjectDestroyMessage
+                    catch (Exception ex)
                     {
-                        netId = identity.netId
-                    }, 0);
-
-                    identity.ClearObservers();
-
-                    if (NetworkClient.active && NetworkServer.activeHost)
-                    {
-                        if (identity.isLocalPlayer)
-                            identity.OnStopLocalPlayer();
-
-                        identity.OnStopClient();
-                        identity.isOwned = false;
-                        identity.NotifyAuthority();
-
-                        NetworkClient.connection.owned.Remove(identity);
-                        NetworkClient.spawned.Remove(identity.netId);
+                        Debug.LogException(ex);
                     }
-
-                    identity.OnStopServer();
-
-                    var destroyedArgs = MirrorDestroyedIdentityEventArgs.Singleton;
-
-                    destroyedArgs.Identity = identity;
-                    destroyedArgs.Mode = mode;
-
-                    MirrorEvents.OnDestroyed(destroyedArgs);
-
-                    if (mode != NetworkServer.DestroyMode.Destroy)
-                    {
-                        if (mode == NetworkServer.DestroyMode.Reset)
-                            identity.Reset();
-
-                        return false;
-                    }
-
-                    identity.destroyCalled = true;
-
-                    if (Application.isPlaying)
-                        UnityEngine.Object.Destroy(identity.gameObject);
-                    else
-                        UnityEngine.Object.DestroyImmediate(identity.gameObject);
                 }
 
-                return false;
+                NetworkServer.spawned.Remove(identity.netId);
+
+                identity.connectionToClient?.RemoveOwnedObject(identity);
+
+                NetworkServer.SendToObservers(identity, new ObjectDestroyMessage
+                {
+                    netId = identity.netId
+                }, 0);
+
+                identity.ClearObservers();
+
+                if (NetworkClient.active && NetworkServer.activeHost)
+                {
+                    if (identity.isLocalPlayer)
+                        identity.OnStopLocalPlayer();
+
+                    identity.OnStopClient();
+                    identity.isOwned = false;
+                    identity.NotifyAuthority();
+
+                    NetworkClient.connection.owned.Remove(identity);
+                    NetworkClient.spawned.Remove(identity.netId);
+                }
+
+                identity.OnStopServer();
+
+                var destroyedArgs = MirrorDestroyedIdentityEventArgs.Singleton;
+
+                destroyedArgs.Identity = identity;
+                destroyedArgs.Mode = mode;
+
+                MirrorEvents.OnDestroyed(destroyedArgs);
+
+                if (mode != NetworkServer.DestroyMode.Destroy)
+                {
+                    if (mode == NetworkServer.DestroyMode.Reset)
+                        identity.Reset();
+
+                    return false;
+                }
+
+                identity.destroyCalled = true;
+
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(identity.gameObject);
+                else
+                    UnityEngine.Object.DestroyImmediate(identity.gameObject);
             }
-            catch (Exception ex)
-            {
-                ApiLog.Error("NetworkDestroyPatch", ex);
-                return false;
-            }
+
+            return false;
+        }
+        catch (Exception ex)
+        {
+            ApiLog.Error("NetworkDestroyPatch", ex);
+            return false;
         }
     }
 }

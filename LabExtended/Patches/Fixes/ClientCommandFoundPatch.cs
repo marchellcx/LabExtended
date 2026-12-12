@@ -20,8 +20,7 @@ public static class ClientCommandFoundPatch
         var args = query.Trim().Split(QueryProcessor.SpaceArray, 512, StringSplitOptions.RemoveEmptyEntries);
         var found = QueryProcessor.DotCommandHandler.TryGetCommand(args[0], out var command);
 
-        var executingArgs =
-            new CommandExecutingEventArgs(__instance._sender, CommandType.Client, found, command, args.Segment(1));
+        var executingArgs = new CommandExecutingEventArgs(__instance._sender, CommandType.Client, found, command, args.Segment(1));
 
         ServerEvents.OnCommandExecuting(executingArgs);
 
@@ -58,15 +57,13 @@ public static class ClientCommandFoundPatch
 
             __instance._hub.gameConsoleTransmission.SendToClient(response, color);
 
-            ServerEvents.OnCommandExecuted(new(__instance._sender, CommandType.Client, command, executingArgs.Arguments,
-                result, response));
+            ServerEvents.OnCommandExecuted(new(__instance._sender, CommandType.Client, command, executingArgs.Arguments, result, response));
             return false;
         }
 
         __instance._hub.gameConsoleTransmission.SendToClient("Command not found.", "red");
 
-        ServerEvents.OnCommandExecuted(new(__instance._sender, CommandType.Client, null, executingArgs.Arguments,
-            false, "Command not found."));
+        ServerEvents.OnCommandExecuted(new(__instance._sender, CommandType.Client, null, executingArgs.Arguments, false, "Command not found."));
         return false;
     }
 }
