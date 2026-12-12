@@ -105,6 +105,11 @@ public class EffectContainer : IDisposable
     public Asphyxiated Asphyxiated { get; private set; }
 
     /// <summary>
+    /// Gets the player's BarbedWire effect.
+    /// </summary>
+    public BarbedWire BarbedWire { get; private set; }
+
+    /// <summary>
     /// Gets the player's AmnesiaVision effect.
     /// </summary>
     public Burned Burned { get; private set; }
@@ -195,9 +200,19 @@ public class EffectContainer : IDisposable
     public Lightweight Lightweight { get; private set; }
 
     /// <summary>
+    /// Gets the player's Grappbled effect.
+    /// </summary>
+    public Grappled Grappled { get; private set; }
+
+    /// <summary>
     /// Gets the player's AmnesiaVision effect.
     /// </summary>
     public Ghostly Ghostly { get; private set; }
+
+    /// <summary>
+    /// Gets the player's Hexed effect.
+    /// </summary>
+    public Hexed Hexed { get; private set; }
 
     /// <summary>
     /// Gets the player's AmnesiaVision effect.
@@ -228,6 +243,11 @@ public class EffectContainer : IDisposable
     /// Gets the player's AmnesiaVision effect.
     /// </summary>
     public Invisible Invisible { get; private set; }
+
+    /// <summary>
+    /// Gets the player's MouseLock effect.
+    /// </summary>
+    public MouseLock MouseLock { get; internal set; }
 
     /// <summary>
     /// Gets the player's AmnesiaVision effect.
