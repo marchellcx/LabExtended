@@ -21,6 +21,7 @@ using LabApi.Events.Arguments.PlayerEvents;
 using UnityEngine;
 
 using InventorySystem.Items.MarshmallowMan;
+using PlayerRoles.FirstPersonControl.Spawnpoints.SpawnSequences.NtfHelicopter;
 // ReSharper disable UnusedAutoPropertyAccessor.Local
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
@@ -247,7 +248,7 @@ public class EffectContainer : IDisposable
     /// <summary>
     /// Gets the player's MouseLock effect.
     /// </summary>
-    public MouseLock MouseLock { get; internal set; }
+    public MouseLock MouseLock { get; private set; }
 
     /// <summary>
     /// Gets the player's AmnesiaVision effect.
@@ -273,6 +274,11 @@ public class EffectContainer : IDisposable
     /// Gets the player's AmnesiaVision effect.
     /// </summary>
     public PitDeath PitDeath { get; private set; }
+
+    /// <summary>
+    /// Gets the player's Rappelling effect.
+    /// </summary>
+    public Rappelling Rappelling { get; private set; }
 
     /// <summary>
     /// Gets the player's AmnesiaVision effect.
