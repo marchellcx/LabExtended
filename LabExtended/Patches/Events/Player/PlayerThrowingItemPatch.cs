@@ -82,13 +82,13 @@ public static class PlayerThrowingItemPatch
 
         __instance.SendItemsNextFrame = true;
         
-        var droppedArgs = new PlayerDroppedItemEventArgs(player.ReferenceHub, pickup, tryThrow);
+        var droppedArgs = new PlayerDroppedItemEventArgs(player.ReferenceHub, pickup, isThrowing);
 
         PlayerEvents.OnDroppedItem(droppedArgs);
 
         if (customItem != null)
         {
-            var customItemDroppedEventArgs = new CustomItemDroppedEventArgs(customItem, player, item, pickup, customItemTracker.Data, tryThrow);
+            var customItemDroppedEventArgs = new CustomItemDroppedEventArgs(customItem, player, item, pickup, customItemTracker.Data, isThrowing);
 
             if (player.Inventory.CurrentCustomItem != null 
                 && player.Inventory.CurrentCustomItem == customItem
