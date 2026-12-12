@@ -19,8 +19,11 @@ using InventorySystem.Items.ToggleableLights.Flashlight;
 using InventorySystem.Items.ToggleableLights.Lantern;
 
 using LabExtended.API.Custom.Items;
-using LabExtended.Extensions;
+
 using LabExtended.Core;
+using LabExtended.Extensions;
+
+using InventorySystem.Items;
 
 namespace LabExtended.Patches.Functions.Items;
 

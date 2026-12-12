@@ -14,21 +14,21 @@ using PlayerRoles.PlayableScps.Scp079;
 
 namespace LabExtended.Patches.Functions.Scp079;
 
+/// <summary>
+/// Provides Harmony patches for processing SCP-079 Tesla gate ability commands.
+/// </summary>
 public static class Scp079TeslaAbilityPatch
 {
     [HarmonyPatch(typeof(Scp079TeslaAbility), nameof(Scp079TeslaAbility.ServerProcessCmd))]
-    public static bool Prefix(Scp079TeslaAbility __instance, NetworkReader reader)
+    private static bool Prefix(Scp079TeslaAbility __instance, NetworkReader reader)
     {
         if (!__instance.IsReady)
             return false;
 
-        var camera = __instance.CurrentCamSync.CurrentCamera;
-
-        if (camera is null)
+        if (__instance.CurrentCamSync == null || !__instance.CurrentCamSync.TryGetCurrentCamera(out var cam))
             return false;
 
-        if (!ExTeslaGate.Lookup.TryGetFirst(
-                x => RoomUtils.CompareCoords(x.Value.Position, camera.Position), out var gate))
+        if (!ExTeslaGate.Lookup.TryGetFirst(x => RoomUtils.CompareCoords(x.Value.Position, cam.Position), out var gate))
             return false;
 
         if (gate.Value.IsDisabled)
@@ -41,10 +41,10 @@ public static class Scp079TeslaAbilityPatch
         if (!usingTeslaArgs.IsAllowed)
             return false;
         
-        __instance.RewardManager.MarkRoom(camera.Room);
+        __instance.RewardManager.MarkRoom(cam.Room);
         __instance.AuxManager.CurrentAux -= __instance._cost;
-        
-        gate.Value.Base.RpcInstantBurst();
+
+        gate.Value.Base.RpcInstantBurst(TeslaGate.TriggerReason.Scp079);
 
         __instance._nextUseTime = NetworkTime.time + __instance._cooldown;
         __instance.ServerSendRpc(false);

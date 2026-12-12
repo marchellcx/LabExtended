@@ -15,8 +15,11 @@ using NorthwoodLib.Pools;
 using PlayerRoles.FirstPersonControl;
 
 using InventorySystem.Items.Usables;
+
 using LabExtended.API.Custom.Items;
 using LabExtended.Core.Pooling.Pools;
+
+using InventorySystem.Items.Identifiers;
 
 #pragma warning disable CS8603 // Possible null reference return.
 #pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.

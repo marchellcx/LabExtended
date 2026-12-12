@@ -1705,8 +1705,8 @@ namespace LabExtended.API.Custom.Items
             ExRoundEvents.WaitingForPlayers += Internal_Waiting;
         }
 
-        private static void Internal_Leaving(PlayerLeavingEventArgs args)
-        {
+        private static void Internal_Leaving(LabExtended.Events.Player.PlayerLeavingEventArgs args)
+        {       
             if (args.Player.Inventory.ItemCount > 0)
             {
                 foreach (var item in args.Player.Inventory.Items.ToList())

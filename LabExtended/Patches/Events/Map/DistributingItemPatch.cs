@@ -12,40 +12,41 @@ using LabExtended.Events.Map;
 
 using MapGeneration.Distributors;
 
-namespace LabExtended.Patches.Events.Map
+namespace LabExtended.Patches.Events.Map;
+
+/// <summary>
+/// Patches item distribution performed by ItemDistributor.ServerRegisterPickup.
+/// </summary>
+public static class DistributingItemPatch
 {
-    public static class DistributingItemPatch
+    [HarmonyPatch(typeof(ItemDistributor), nameof(ItemDistributor.ServerRegisterPickup))]
+    private static bool Prefix(ItemDistributor __instance, ItemPickupBase pickup, string triggerDoor)
     {
-        [HarmonyPatch(typeof(ItemDistributor), nameof(ItemDistributor.ServerRegisterPickup))]
-        public static bool Prefix(ItemDistributor __instance, ItemPickupBase pickup, string triggerDoor)
-        {
-            var spawningArgs = new ItemSpawningEventArgs(pickup.ItemId.TypeId);
-            
-            ServerEvents.OnItemSpawning(spawningArgs);
+        var spawningArgs = new ItemSpawningEventArgs(pickup.ItemId.TypeId);
+        
+        ServerEvents.OnItemSpawning(spawningArgs);
 
-            if (!spawningArgs.IsAllowed)
-                return false;
-
-            var distributingArgs = new DistributingPickupEventArgs(pickup);
-
-            if (!ExMapEvents.OnDistributingPickup(distributingArgs))
-                return false;
-            
-            (pickup as IPickupDistributorTrigger)?.OnDistributed();
-
-            if (string.IsNullOrEmpty(triggerDoor) ||
-                !DoorNametagExtension.NamedDoors.TryGetValue(triggerDoor, out var doorNametag))
-            {
-                ItemDistributor.SpawnPickup(pickup);
-                ServerEvents.OnItemSpawned(new(pickup));
-                ExMapEvents.OnDistributedPickup(new(pickup));
-            }
-            else
-            {
-                __instance.RegisterUnspawnedObject(doorNametag.TargetDoor, pickup.gameObject);
-            }
-
+        if (!spawningArgs.IsAllowed)
             return false;
+
+        var distributingArgs = new DistributingPickupEventArgs(pickup);
+
+        if (!ExMapEvents.OnDistributingPickup(distributingArgs))
+            return false;
+        
+        (pickup as IPickupDistributorTrigger)?.OnDistributed();
+
+        if (string.IsNullOrEmpty(triggerDoor) || !DoorNametagExtension.NamedDoors.TryGetValue(triggerDoor, out var doorNametag))
+        {
+            ItemDistributor.SpawnPickup(pickup);
+            ServerEvents.OnItemSpawned(new(pickup));
+            ExMapEvents.OnDistributedPickup(new(pickup));
         }
+        else
+        {
+            __instance.RegisterUnspawnedObject(doorNametag.TargetDoor, pickup.gameObject);
+        }
+
+        return false;
     }
 }

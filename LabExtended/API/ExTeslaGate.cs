@@ -119,11 +119,6 @@ namespace LabExtended.API
         public ExPlayer ClosestScp => ExPlayer.Players.Where(p => p.Role.IsScp).OrderBy(p => p.Position.DistanceTo(Position)).FirstOrDefault();
 
         /// <summary>
-        /// Gets the tesla's rotation.
-        /// </summary>
-        public new Quaternion Rotation => Quaternion.Euler(Base.localRotation);
-
-        /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="ExPlayer"/> which contains all the players inside the hurt range.
         /// </summary>
         public IEnumerable<ExPlayer> PlayersInHurtRange
@@ -259,8 +254,8 @@ namespace LabExtended.API
         /// </summary>
         public bool UseInstantBurst
         {
-            get => Base.next079burst;
-            set => Base.next079burst = value;
+            get => Base.nextBurst;
+            set => Base.nextBurst = value;
         }
 
         /// <summary>
@@ -315,7 +310,7 @@ namespace LabExtended.API
         public void Trigger(bool isInstant = false)
         {
             if (isInstant)
-                Base.RpcInstantBurst();
+                Base.RpcInstantBurst(TeslaGate.TriggerReason.Custom);
             else
                 Base.ServerSideCode();
         }
@@ -326,7 +321,7 @@ namespace LabExtended.API
         public void ForceTrigger()
         {
             MEC.Timing.RunCoroutine(Base.ServerSideWaitForAnimation());
-            Base.RpcPlayAnimation();
+            Base.RpcPlayAnimation(TeslaGate.TriggerReason.Custom);
         }
 
         private void Update()
@@ -388,12 +383,12 @@ namespace LabExtended.API
             {
                 if (!Base.InProgress)
                 {
-                    var triggerEv = new TeslaGateTriggeringEventArgs(this, Base.next079burst);
+                    var triggerEv = new TeslaGateTriggeringEventArgs(this, Base.nextBurst);
 
                     if (ExMapEvents.OnTeslaGateTriggering(triggerEv))
                     {
-                        Base.next079burst = triggerEv.IsInstant;
-                        Base.RpcPlayAnimation();
+                        Base.nextBurst = triggerEv.IsInstant;
+                        Base.RpcPlayAnimation(TeslaGate.TriggerReason.PlayerTriggering);
 
                         MEC.Timing.RunCoroutine(Base.ServerSideWaitForAnimation());
                     }

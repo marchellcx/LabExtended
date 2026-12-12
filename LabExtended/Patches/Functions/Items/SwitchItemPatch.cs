@@ -2,7 +2,7 @@
 
 using InventorySystem;
 using InventorySystem.Items;
-
+using InventorySystem.Items.Identifiers;
 using LabApi.Features.Wrappers;
 
 using LabExtended.API;
@@ -72,8 +72,7 @@ namespace LabExtended.Patches.Functions.Items
                         __instance.NetworkCurItem = ItemIdentifier.None;
                         __instance.CurInstance = null;
 
-                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier,
-                            newItem?.ItemId ?? ItemIdentifier.None);
+                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
 
                         ExPlayerEvents.OnSelectedItem(selectedArgs);
                     }
@@ -82,8 +81,7 @@ namespace LabExtended.Patches.Functions.Items
                         __instance.NetworkCurItem = new ItemIdentifier(newItem!.ItemTypeId, itemSerial);
                         __instance.CurInstance = newItem;
 
-                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier,
-                            newItem?.ItemId ?? ItemIdentifier.None);
+                        var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
 
                         ExPlayerEvents.OnSelectedItem(selectedArgs);
                     }
@@ -96,8 +94,7 @@ namespace LabExtended.Patches.Functions.Items
                     __instance.CurItem = ItemIdentifier.None;
                     __instance.CurInstance = null;
 
-                    var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier,
-                        newItem?.ItemId ?? ItemIdentifier.None);
+                    var selectedArgs = new PlayerSelectedItemEventArgs(player, curItem, newItem, prevIdentifier, newItem?.ItemId ?? ItemIdentifier.None);
 
                     ExPlayerEvents.OnSelectedItem(selectedArgs);
                 }

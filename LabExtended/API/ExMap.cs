@@ -38,6 +38,7 @@ using Utils;
 using Utils.Networking;
 
 using Random = UnityEngine.Random;
+using InventorySystem.Items.Identifiers;
 
 namespace LabExtended.API;
 

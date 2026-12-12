@@ -285,8 +285,11 @@ namespace LabExtended.API
         /// <summary>
         /// Gets the player that is currently using this camera.
         /// </summary>
-        public ExPlayer User => ExPlayer.Players.FirstOrDefault(x => x.Role.Is<Scp079Role>(out var scp) 
-                                                                     && scp.CurrentCamera != null && scp.CurrentCamera == Base);
+        public ExPlayer User => ExPlayer.Players.FirstOrDefault(x => 
+            x.Role.Is<Scp079Role>(out var scp) 
+                && scp.CurrentCameraSync != null
+                && scp.CurrentCameraSync.TryGetCurrentCamera(out var curCam)
+                && curCam != null && curCam == Base);
 
         /// <summary>
         /// Gets the camera's name.

@@ -230,7 +230,7 @@ public static class ExServer
     /// Restarts the server.
     /// </summary>
     public static void Restart()
-        => ExRound.Restart(false, ServerStatic.NextRoundAction.Restart);
+        => ExRound.Restart(ServerStatic.NextRoundAction.Restart);
 
     /// <summary>
     /// Restarts the server and redirect's all players to another server.
@@ -238,8 +238,7 @@ public static class ExServer
     /// <param name="redirectPort">The port to redirect all players to.</param>
     public static void RestartRedirect(ushort redirectPort)
     {
-        NetworkServer.SendToAll(
-            new RoundRestartMessage(RoundRestartType.RedirectRestart, 0f, redirectPort, true, false));
+        NetworkServer.SendToAll(new RoundRestartMessage(redirectPort));
         Timing.CallDelayed(0.5f, Restart);
     }
 
@@ -247,7 +246,7 @@ public static class ExServer
     /// Shuts the server down.
     /// </summary>
     public static void Shutdown()
-        => ExRound.Restart(false, ServerStatic.NextRoundAction.Shutdown);
+        => ExRound.Restart(ServerStatic.NextRoundAction.Shutdown);
 
     /// <summary>
     /// Shuts the server down and redirects all players to another server.
@@ -255,8 +254,7 @@ public static class ExServer
     /// <param name="redirectPort">The port to redirect all players to.</param>
     public static void ShutdownRedirect(ushort redirectPort)
     {
-        NetworkServer.SendToAll(
-            new RoundRestartMessage(RoundRestartType.RedirectRestart, 0f, redirectPort, true, false));
+        NetworkServer.SendToAll(new RoundRestartMessage(redirectPort));
         Timing.CallDelayed(0.5f, Shutdown);
     }
 

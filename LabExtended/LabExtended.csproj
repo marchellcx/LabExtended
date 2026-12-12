@@ -4,15 +4,15 @@
         <TargetFramework>net48</TargetFramework>
         <Nullable>enable</Nullable>
         <LangVersion>preview</LangVersion>
-        <AssemblyVersion>1.4.0.4</AssemblyVersion>
-        <FileVersion>1.4.0.4</FileVersion>
+        <AssemblyVersion>1.4.1.0</AssemblyVersion>
+        <FileVersion>1.4.1.0</FileVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <AssemblyName>0LabExtended</AssemblyName>
         <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
         <Title>LabExtended</Title>
         <Authors>marchellc</Authors>
         <Description>An extension for the LabAPI modding framework. </Description>
-        <Copyright>2025</Copyright>
+        <Copyright>2026</Copyright>
         <PackageProjectUrl>https://github.com/marchellc/LabExtended</PackageProjectUrl>
         <RepositoryUrl>https://github.com/marchellc/LabExtended</RepositoryUrl>
     </PropertyGroup>
@@ -25,7 +25,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
       <PackageReference Include="Lib.Harmony" Version="2.4.2" />
       <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
       <PackageReference Include="System.Drawing.Common" Version="10.0.1" />
@@ -33,32 +32,47 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Reference Include="Assembly-CSharp" Publicize="true">
+      <Reference Include="Assembly-CSharp">
         <HintPath>$(LABEX_REFERENCES)\Assembly-CSharp-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="Assembly-CSharp-firstpass" Publicize="true">
+      <Reference Include="Assembly-CSharp-firstpass">
         <HintPath>$(LABEX_REFERENCES)\Assembly-CSharp-firstpass-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="CommandSystem.Core" Publicize="true">
+      <Reference Include="DigitalDust">
+        <HintPath>$(LABEX_REFERENCES)\DigitalDust-Publicized.dll</HintPath>
+      </Reference>
+      <Reference Include="CommandSystem.Core">
         <HintPath>$(LABEX_REFERENCES)\CommandSystem.Core.dll</HintPath>
       </Reference>
-      <Reference Include="LabApi" Publicize="true">
+      <Reference Include="LabApi">
         <HintPath>$(LABEX_REFERENCES)\LabApi-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="Mirror" Publicize="true">
-        <HintPath>$(LABEX_REFERENCES)\Mirror.dll</HintPath>
+      <Reference Include="Mirror">
+        <HintPath>$(LABEX_REFERENCES)\Mirror-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="Mirror.Components">
-        <HintPath>$(LABEX_REFERENCES)\Mirror.Components.dll</HintPath>
+      <Reference Include="LiteNetLib4Mirror">
+        <HintPath>$(LABEX_REFERENCES)\LiteNetLib4Mirror-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="NorthwoodLib" Publicize="true">
+      <Reference Include="NorthwoodLib">
         <HintPath>$(LABEX_REFERENCES)\NorthwoodLib-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="Pooling" Publicize="true">
-        <HintPath>$(LABEX_REFERENCES)\Pooling-Publicized.dll</HintPath>
+      <Reference Include="Northwood.Centrals">
+        <HintPath>$(LABEX_REFERENCES)\Northwood.Centrals-Publicized.dll</HintPath>
       </Reference>
-      <Reference Include="Snake" Publicize="true">
-        <HintPath>$(LABEX_REFERENCES)\Snake-Publicized.dll</HintPath>
+      <Reference Include="Northwood.SCPSL">
+        <HintPath>$(LABEX_REFERENCES)\Northwood.SCPSL-Publicized.dll</HintPath>
+      </Reference>
+      <Reference Include="Northwood.Snake">
+        <HintPath>$(LABEX_REFERENCES)\Northwood.Snake-Publicized.dll</HintPath>
+      </Reference>
+      <Reference Include="Northwood.UnityTools">
+        <HintPath>$(LABEX_REFERENCES)\Northwood.UnityTools-Publicized.dll</HintPath>
+      </Reference>
+      <Reference Include="Northwood.Versioning">
+        <HintPath>$(LABEX_REFERENCES)\Northwood.Versioning-Publicized.dll</HintPath>
+      </Reference>
+      <Reference Include="Pooling">
+        <HintPath>$(LABEX_REFERENCES)\Pooling-Publicized.dll</HintPath>
       </Reference>
       <Reference Include="Unity.TextMeshPro">
         <HintPath>$(LABEX_REFERENCES)\Unity.TextMeshPro.dll</HintPath>
@@ -83,6 +97,9 @@
       </Reference>
       <Reference Include="UnityEngine.UI">
         <HintPath>$(LABEX_REFERENCES)\UnityEngine.UI.dll</HintPath>
+      </Reference>
+      <Reference Include="Utf8Json">
+        <HintPath>$(LABEX_REFERENCES)\Utf8Json.dll</HintPath>
       </Reference>
       <Reference Include="YamlDotNet">
         <HintPath>$(LABEX_REFERENCES)\YamlDotNet.dll</HintPath>

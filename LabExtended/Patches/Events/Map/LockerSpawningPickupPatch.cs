@@ -13,6 +13,8 @@ using MapGeneration.Distributors;
 
 using Object = UnityEngine.Object;
 
+using InventorySystem.Items;
+
 namespace LabExtended.Patches.Events;
 
 /// <summary>

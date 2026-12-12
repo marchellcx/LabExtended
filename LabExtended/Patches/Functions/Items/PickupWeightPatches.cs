@@ -2,7 +2,9 @@
 
 using HarmonyLib;
 
+using InventorySystem.Items;
 using InventorySystem.Items.Pickups;
+
 using InventorySystem.Searching;
 
 using LabApi.Features.Wrappers;
@@ -36,8 +38,7 @@ public static class PickupWeightPatches
             return false;
 
         var magnitude = collision.relativeVelocity.sqrMagnitude;
-        var weight = Mathf.Max(4f, ItemWeightPatches.GetWeight(cdp.Info.ItemId, cdp.Info.Serial, cdp.Info.WeightKg) 
-                                   * PickupRippleTrigger.SoundRangeKg);
+        var weight = Mathf.Max(4f, ItemWeightPatches.GetWeight(cdp.Info.ItemId, cdp.Info.Serial, cdp.Info.WeightKg) * PickupRippleTrigger.SoundRangeKg);
         var range = Mathf.Max(weight, cdp.GetRangeOfCollisionVelocity(magnitude));
 
         foreach (var trigger in PickupRippleTrigger.ActiveInstances)
@@ -79,8 +80,7 @@ public static class PickupWeightPatches
     [HarmonyPatch(typeof(PickupStandardPhysics), nameof(PickupStandardPhysics.UpdateWeight))]
     private static bool PhysicsUpdateWeightPrefix(PickupStandardPhysics __instance)
     {
-        __instance.Rb.mass = Mathf.Max(0.001f,
-            ItemWeightPatches.GetWeight(__instance.Pickup.Info.ItemId, __instance.Pickup.Info.Serial, __instance.Pickup.Info.WeightKg));
+        __instance.Rb.mass = Mathf.Max(0.001f, ItemWeightPatches.GetWeight(__instance.Pickup.Info.ItemId, __instance.Pickup.Info.Serial, __instance.Pickup.Info.WeightKg));
         return false;
     }
     
@@ -131,8 +131,7 @@ public static class PickupWeightPatches
         if (prefab.Category is ItemCategory.Armor)
             return false;
 
-        pickup.transform.position +=
-            Vector3.up * ((__instance.transform.position.y - pickup.transform.position.y) * 2f + 0.16f);
+        pickup.transform.position += Vector3.up * ((__instance.transform.position.y - pickup.transform.position.y) * 2f + 0.16f);
         return false;
     }
 }

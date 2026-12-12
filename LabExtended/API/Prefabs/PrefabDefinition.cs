@@ -193,13 +193,10 @@ public class PrefabDefinition
     /// <param name="rotation">The rotation to spawn with.</param>
     public virtual void SetupInstance(NetworkIdentity identity, Vector3 position, Vector3 scale, Quaternion rotation)
     {
+        identity.transform.position = position;
+        identity.transform.rotation = rotation;
+
         identity.transform.localScale = scale;
-        
-        if (identity.gameObject.TryFindComponent<StructurePositionSync>(out var positionSync))
-        {
-            positionSync.Network_position = positionSync._position = position;
-            positionSync.Network_rotationY = positionSync._rotationY = (sbyte)Mathf.RoundToInt(rotation.eulerAngles.y / StructurePositionSync.ConversionRate);
-        }
 
         if (identity.gameObject.TryFindComponent<EnvironmentalHazard>(out var hazard))
         {

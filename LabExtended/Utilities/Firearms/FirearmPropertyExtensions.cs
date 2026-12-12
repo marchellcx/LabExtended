@@ -1,5 +1,5 @@
 ﻿using CameraShaking;
-
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms;
 using InventorySystem.Items.Firearms.Attachments;
 

@@ -71,7 +71,7 @@ public static class PlayerThrowingItemPatch
 
         var keepItem = false;
         var spawnPickup = pickupType != item.ItemTypeId || pickupScale != Vector3.one 
-            ? pickupType != ItemType.None && !pickupType.IsAmmo()
+            ? pickupType != InventorySystem.Items.ItemType.None && !pickupType.IsAmmo()
             : item.SimulateDrop(out keepItem);
 
         var pickup = spawnPickup 

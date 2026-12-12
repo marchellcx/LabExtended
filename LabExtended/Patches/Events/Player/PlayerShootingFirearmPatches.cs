@@ -63,21 +63,18 @@ public static class PlayerShootingFirearmPatches
             return false;
 
         var damage = __instance.DamageAtDistance(target.Hit.distance);
-        var args = new PlayerShootingFirearmEventArgs(player, __instance.Firearm, target.Destructible, target.Ray,
-            target.Hit, damage, result);
+        var args = new PlayerShootingFirearmEventArgs(player, __instance.Firearm, target.Destructible, target.Ray, target.Hit, damage, result);
 
         if (!ExPlayerEvents.OnShootingFirearm(args))
             return false;
         
         var handler = __instance.GetHandler(args.TargetDamage);
 
-        if (target.Destructible is HitboxIdentity hitboxIdentity
-            && !hitboxIdentity.TargetHub.IsAlive())
+        if (target.Destructible is HitboxIdentity hitboxIdentity && !hitboxIdentity.TargetHub.IsAlive())
         {
             result.RegisterDamage(hitboxIdentity, damage, handler);
 
-            ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, target.Destructible, target.Ray, target.Hit,
-                args.TargetDamage, result, args.TargetPlayer!));
+            ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, target.Destructible, target.Ray, target.Hit, args.TargetDamage, result, args.TargetPlayer!));
             return false;
         }
 
@@ -86,10 +83,9 @@ public static class PlayerShootingFirearmPatches
         
         result.RegisterDamage(target.Destructible, damage, handler);
         
-        ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, target.Destructible, target.Ray, target.Hit,
-            args.TargetDamage, result, args.TargetPlayer!));
+        ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, target.Destructible, target.Ray, target.Hit, args.TargetDamage, result, args.TargetPlayer!));
         
-        __instance.ServerPlayImpactEffects(target.Raycast, damage > 0f);
+        __instance.ServerPlayImpactEffects(target.Raycast, damage > 0f, handler);
         return false;
     }
 
@@ -99,16 +95,14 @@ public static class PlayerShootingFirearmPatches
         if (!ExPlayer.TryGet(__instance.Firearm.Owner, out var player))
             return false;
         
-        var args = new PlayerShootingFirearmEventArgs(player, __instance.Firearm, null, hitInfo.Ray, hitInfo.Hit, 
-            0f, result);
+        var args = new PlayerShootingFirearmEventArgs(player, __instance.Firearm, null, hitInfo.Ray, hitInfo.Hit,  0f, result);
 
         if (!ExPlayerEvents.OnShootingFirearm(args))
             return false;
         
-        __instance.ServerPlayImpactEffects(hitInfo, false);
+        __instance.ServerPlayImpactEffects(hitInfo, false, null);
 
-        ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, null, hitInfo.Ray, hitInfo.Hit, 0f, result,
-            args.TargetPlayer!));
+        ExPlayerEvents.OnShotFirearm(new(player, __instance.Firearm, null, hitInfo.Ray, hitInfo.Hit, 0f, result, args.TargetPlayer!));
         return false;
     }
 }

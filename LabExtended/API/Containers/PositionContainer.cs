@@ -246,7 +246,7 @@ public class PositionContainer
     /// <summary>
     /// Gets the position at which the player was caught by SCP-106 (or <see cref="Vector3.zero"/> if the player was not caught).
     /// </summary>
-    public Vector3 CaughtPosition => PocketDimension.GetCaughtPosition(Player);
+    public Vector3 CaughtPosition => PocketDimensionRoom.GetCaughtPosition(Player);
 
     /// <summary>
     /// Gets or sets the player's gravity.

@@ -1,7 +1,7 @@
 ﻿using InventorySystem;
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Ammo;
 
-using LabExtended.Core.Pooling.Pools;
 using LabExtended.Extensions;
 
 using UnityEngine;
@@ -16,8 +16,7 @@ public class AmmoContainer
     /// <summary>
     /// Gets a list of all ammo types.
     /// </summary>
-    public static IReadOnlyList<ItemType> AmmoTypes { get; } =
-        EnumUtils<ItemType>.Values.Where(x => x.IsAmmo()).ToList();
+    public static IReadOnlyList<ItemType> AmmoTypes { get; } = EnumUtils<ItemType>.Values.Where(x => x.IsAmmo()).ToList();
 
     internal AmmoContainer(Inventory inv)
         => Inventory = inv;

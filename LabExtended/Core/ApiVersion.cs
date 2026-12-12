@@ -20,12 +20,12 @@ public static class ApiVersion
     /// <summary>
     /// The build version part.
     /// </summary>
-    public const int Build = 0;
+    public const int Build = 1;
 
     /// <summary>
     /// The patch version part.
     /// </summary>
-    public const int Patch = 4;
+    public const int Patch = 0;
 
     /// <summary>
     /// Gets the loader's current version.
@@ -40,7 +40,7 @@ public static class ApiVersion
     /// <summary>
     /// Gets the loader's game version compatibility.
     /// </summary>
-    public static VersionRange? Compatibility { get; } = new VersionRange(new(14, 2, 9));
+    public static VersionRange? Compatibility { get; } = new VersionRange(new(15, 0, 0));
 
     /// <summary>
     /// Checks for server version compatibility.

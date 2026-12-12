@@ -1,4 +1,5 @@
-﻿using LabExtended.Core;
+﻿using AdminToys;
+using LabExtended.Core;
 using LabExtended.Extensions;
 
 using Mirror;
@@ -235,7 +236,7 @@ public class PrimitiveImageToy : IDisposable
             
             for (int y = width; y > 0; y--)
             {
-                var primitive = new PrimitiveToy(null, null, PrimitiveType.Cube)
+                var primitive = new PrimitiveToy(null, null, PrimitiveToyType.Cube)
                 {
                     MovementSmoothing = 0,
                     IsStatic = true

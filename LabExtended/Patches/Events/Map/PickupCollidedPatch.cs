@@ -6,8 +6,12 @@ using LabExtended.API;
 
 using LabExtended.Events;
 using LabExtended.Events.Map;
+
 using LabExtended.Patches.Functions.Items;
+
 using LabExtended.Utilities;
+
+using MapGeneration.Spawnables;
 
 using UnityEngine;
 
@@ -40,7 +44,7 @@ public static class PickupCollidedPatch
         var weight = ItemWeightPatches.GetWeight(__instance.Info.ItemId, __instance.Info.Serial, __instance.Info.WeightKg);
         var damage = weight * magnitude / 2f;
 
-        if (damage > 15f && collision.collider.TryGetComponent<BreakableWindow>(out var window))
+        if (damage > 15f && collision.collider.TryGetComponent<BreakableGlass>(out var window))
             window.Damage(damage * 0.4f, null, Vector3.zero);
         
         __instance.MakeCollisionSound(magnitude);

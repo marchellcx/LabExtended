@@ -140,11 +140,6 @@ namespace LabExtended.API
         public bool IsMoving => Sequence is ElevatorChamber.ElevatorSequence.MovingAway || Sequence is ElevatorChamber.ElevatorSequence.Arriving;
 
         /// <summary>
-        /// How long it takes to rotate the elevator chamber.
-        /// </summary>
-        public float RotationTime => Base._rotationTime;
-
-        /// <summary>
         /// How long it takes for doors to open.
         /// </summary>
         public float DoorOpenTime => Base._doorOpenTime;
@@ -157,7 +152,7 @@ namespace LabExtended.API
         /// <summary>
         /// Total traversal duration.
         /// </summary>
-        public float MoveTime => AnimationTime + RotationTime + DoorOpenTime + DoorCloseTime;
+        public float MoveTime => Base._travelTime;
 
         /// <summary>
         /// Whether or not the elevator is located in Light Containment Zone.
@@ -196,15 +191,6 @@ namespace LabExtended.API
         {
             get => Base.CurSequence;
             set => Base.CurSequence = value;
-        }
-
-        /// <summary>
-        /// Gets or sets the elevator's animation time.
-        /// </summary>
-        public float AnimationTime
-        {
-            get => Base._animationTime;
-            set => Base._animationTime = value;
         }
 
         /// <summary>

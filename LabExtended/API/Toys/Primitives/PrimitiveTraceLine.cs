@@ -157,9 +157,9 @@ public class PrimitiveTraceLine : IDisposable
     /// <summary>
     /// Gets or sets the type of the start toy.
     /// </summary>
-    public PrimitiveType StartType
+    public PrimitiveToyType StartType
     {
-        get => StartToy?.Type ?? PrimitiveType.Sphere;
+        get => StartToy?.Type ?? PrimitiveToyType.Sphere;
         set
         {
             if (StartToy != null)
@@ -170,9 +170,9 @@ public class PrimitiveTraceLine : IDisposable
     /// <summary>
     /// Gets or sets the type of the end toy.
     /// </summary>
-    public PrimitiveType EndType
+    public PrimitiveToyType EndType
     {
-        get => EndToy?.Type ?? PrimitiveType.Sphere;
+        get => EndToy?.Type ?? PrimitiveToyType.Sphere;
         set
         {
             if (EndToy != null)
@@ -183,9 +183,9 @@ public class PrimitiveTraceLine : IDisposable
     /// <summary>
     /// Gets or sets the type of the line toy.
     /// </summary>
-    public PrimitiveType LineType
+    public PrimitiveToyType LineType
     {
-        get => LineToy?.Type ?? PrimitiveType.Sphere;
+        get => LineToy?.Type ?? PrimitiveToyType.Sphere;
         set
         {
             if (LineToy != null)
@@ -205,8 +205,8 @@ public class PrimitiveTraceLine : IDisposable
     /// <param name="lineSize">The thickness of the line.</param>
     /// <param name="pointColor">The color of the start and end object.</param>
     /// <param name="lineColor">The color of the line.</param>
-    public PrimitiveTraceLine(Vector3 startPosition, Vector3 endPosition, Vector3 pointScale, PrimitiveType pointType, 
-        PrimitiveType lineType, PrimitiveFlags flags, float lineSize = 0.01f, Color? pointColor = null, Color? lineColor = null)
+    public PrimitiveTraceLine(Vector3 startPosition, Vector3 endPosition, Vector3 pointScale, PrimitiveToyType pointType,
+        PrimitiveToyType lineType, PrimitiveFlags flags, float lineSize = 0.01f, Color? pointColor = null, Color? lineColor = null)
     {
         StartToy = new PrimitiveToy(startPosition, null, pointType, flags)
         {
@@ -222,7 +222,7 @@ public class PrimitiveTraceLine : IDisposable
 
         LineSize = lineSize;
         
-        var scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveType.Cube ? 1f : 0.5f), LineSize);
+        var scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveToyType.Cube ? 1f : 0.5f), LineSize);
         var position = StartPosition + (EndPosition - StartPosition) * 0.5f;
         var rotation = Quaternion.LookRotation(EndPosition - StartPosition) * Quaternion.Euler(90f, 0f, 0f);
         
@@ -242,7 +242,7 @@ public class PrimitiveTraceLine : IDisposable
     /// <param name="lineSize">The thickness of the line.</param>
     /// <param name="lineColor">The color of the line.</param>
     /// <exception cref="ArgumentNullException"></exception>
-    public PrimitiveTraceLine(PrimitiveToy startToy, PrimitiveToy endToy, PrimitiveType lineType = PrimitiveType.Cube, 
+    public PrimitiveTraceLine(PrimitiveToy startToy, PrimitiveToy endToy, PrimitiveToyType lineType = PrimitiveToyType.Cube, 
         float lineSize = 0.01f, Color? lineColor = null)
     {
         if (startToy is null)
@@ -256,7 +256,7 @@ public class PrimitiveTraceLine : IDisposable
         
         LineSize = lineSize;
         
-        var scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveType.Cube ? 1f : 0.5f), LineSize);
+        var scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveToyType.Cube ? 1f : 0.5f), LineSize);
         var position = StartPosition + (EndPosition - StartPosition) * 0.5f;
         var rotation = Quaternion.LookRotation(EndPosition - StartPosition) * Quaternion.Euler(90f, 0f, 0f);
         
@@ -275,7 +275,7 @@ public class PrimitiveTraceLine : IDisposable
     {
         LineToy.Position = StartPosition + (EndPosition - StartPosition) * 0.5f;
         LineToy.Rotation = Quaternion.LookRotation(EndPosition - StartPosition) * Quaternion.Euler(90f, 0f, 0f);
-        LineToy.Scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveType.Cube ? 1f : 0.5f), LineSize);
+        LineToy.Scale = new Vector3(LineSize, Vector3.Distance(StartPosition, EndPosition) * (LineType is PrimitiveToyType.Cube ? 1f : 0.5f), LineSize);
     }
 
     /// <summary>

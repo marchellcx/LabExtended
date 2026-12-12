@@ -126,7 +126,7 @@ namespace LabExtended.API.Toys
             if (attacker.IsServer && !SyncToNonAttackers)
                 SyncToNonAttackers = true;
 
-            Base.Damage(damage, new ExplosionDamageHandler(attacker.Footprint, Vector3.zero, damage, 0, ExplosionType.Grenade), hitPosition);
+            Base.Damage(damage, new ExplosionDamageHandler(attacker.Footprint, attacker.Footprint, Vector3.zero, damage, 0, ExplosionType.Grenade), hitPosition);
 
             if (SyncToNonAttackers != wasSync)
                 SyncToNonAttackers = wasSync;

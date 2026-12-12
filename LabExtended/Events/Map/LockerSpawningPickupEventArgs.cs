@@ -1,4 +1,6 @@
-﻿using MapGeneration.Distributors;
+﻿using InventorySystem.Items;
+
+using MapGeneration.Distributors;
 
 using UnityEngine;
 

@@ -19,6 +19,7 @@ using LabExtended.Core.Configs.Objects;
 using LabExtended.Events;
 
 using YamlDotNet.Serialization;
+using InventorySystem.Items;
 
 namespace LabExtended.API.Custom.Roles
 {

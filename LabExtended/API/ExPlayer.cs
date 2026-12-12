@@ -776,12 +776,16 @@ public class ExPlayer : Player, IDisposable
     {
         get
         {
-            var current = Role.Scp079?.CurrentCamera;
+            if (!Role.Is(RoleTypeId.Scp079))
+                return null;
 
-            if (current is null)
+            if (!Role.Scp079.CurrentCameraSync.TryGetCurrentCamera(out var cam))
+                return null;
+
+            if (cam == null)
                 return null;
             
-            return !Camera.TryGet(current, out var camera) ? null : camera;
+            return !Camera.TryGet(cam, out var camera) ? null : camera;
         }
     }
 

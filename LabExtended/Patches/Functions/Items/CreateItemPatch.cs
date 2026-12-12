@@ -2,6 +2,7 @@
 
 using InventorySystem;
 using InventorySystem.Items;
+using InventorySystem.Items.Identifiers;
 
 using LabExtended.Extensions;
 
