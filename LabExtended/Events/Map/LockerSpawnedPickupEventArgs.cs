@@ -12,7 +12,7 @@ public class LockerSpawnedPickupEventArgs : EventArgs
     /// <summary>
     /// Gets the locker that contains the target chamber.
     /// </summary>
-    public Locker Locker { get; }
+    public BaseLocker Locker { get; }
 
     /// <summary>
     /// Gets the target chamber.
@@ -29,7 +29,7 @@ public class LockerSpawnedPickupEventArgs : EventArgs
     /// </summary>
     /// <param name="locker">The locker that this chamber belongs to.</param>
     /// <param name="chamber">The chamber that is being filled.</param>
-    public LockerSpawnedPickupEventArgs(Locker locker, LockerChamber chamber, ItemPickupBase pickup)
+    public LockerSpawnedPickupEventArgs(BaseLocker locker, LockerChamber chamber, ItemPickupBase pickup)
     {
         Locker = locker;
         Chamber = chamber;

@@ -34,7 +34,7 @@ public static class LockerSpawningPickupPatch
             else
             {
                 ApiLog.Warn("LockerSpawningPickupPatch", $"Could not find parent locker of chamber &3{__instance.GetInstanceID()}&r");
-                return false;
+                return true;
             }
         }
 

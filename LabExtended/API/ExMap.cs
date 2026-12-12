@@ -52,7 +52,7 @@ public static class ExMap
     /// <summary>
     /// List of spawned lockers.
     /// </summary>
-    public static List<Locker> Lockers { get; } = new();
+    public static List<BaseLocker> Lockers { get; } = new();
 
     /// <summary>
     /// List of spawned ragdolls.
@@ -72,7 +72,7 @@ public static class ExMap
     /// <summary>
     /// A dictionary of locker chambers and their parent lockers.
     /// </summary>
-    public static Dictionary<LockerChamber, Locker> ChamberToLocker { get; } = new();
+    public static Dictionary<LockerChamber, BaseLocker> ChamberToLocker { get; } = new();
 
     /// <summary>
     /// List of spawned waypoints.
@@ -625,7 +625,7 @@ public static class ExMap
         return projectile;
     }
 
-    internal static void RegisterChamber(LockerChamber chamber, Locker locker)
+    internal static void RegisterChamber(LockerChamber chamber, BaseLocker locker)
     {
         if (!Lockers.Contains(locker))
             Lockers.Add(locker);
@@ -731,7 +731,7 @@ public static class ExMap
     {
         foreach (var structure in SpawnableStructure.AllInstances)
         {
-            if (structure == null || structure is not Locker locker)
+            if (structure == null || structure is not BaseLocker locker)
                 continue;
 
             for (var i = 0; i < locker.Chambers.Length; i++)

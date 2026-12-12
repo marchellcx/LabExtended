@@ -14,7 +14,7 @@ public class LockerSpawningPickupEventArgs : BooleanEventArgs
     /// <summary>
     /// The locker that contains the target chamber.
     /// </summary>
-    public Locker Locker { get; }
+    public BaseLocker Locker { get; }
 
     /// <summary>
     /// The target chamber.
@@ -44,7 +44,7 @@ public class LockerSpawningPickupEventArgs : BooleanEventArgs
     /// <param name="type">The type of item that should be spawned.</param>
     /// <param name="position">Position of the item's spawn point.</param>
     /// <param name="rotation">Rotation of the item's spawn point.</param>
-    public LockerSpawningPickupEventArgs(Locker locker, LockerChamber chamber, ItemType type, Vector3 position,
+    public LockerSpawningPickupEventArgs(BaseLocker locker, LockerChamber chamber, ItemType type, Vector3 position,
         Quaternion rotation)
     {
         Locker = locker;
