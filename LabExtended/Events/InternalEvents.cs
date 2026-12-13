@@ -200,6 +200,8 @@ internal static class InternalEvents
 
     private static void HandleRoundStart()
     {
+        ApiLog.Info("InternalEvents", "RoundStart called");
+        
         ExRound.StartedAt = DateTime.Now;
         ExRound.State = RoundState.InProgress;
 
@@ -225,9 +227,6 @@ internal static class InternalEvents
 
     internal static void Internal_Init()
     {
-        var plyEvents = typeof(PlayerEvents);
-        var srvEvents = typeof(ServerEvents);
-
         PlayerEvents.PreAuthenticating.Add(HandlePlayerAuth, LoadPriority.Highest);
         PlayerEvents.ChangedRole.Add(HandleRoleChange, LoadPriority.Highest);
         PlayerEvents.Spawning.Add(HandleSpawning, LoadPriority.Highest);

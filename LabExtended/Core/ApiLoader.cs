@@ -361,6 +361,7 @@ public class ApiLoader : Plugin
 
             Scp049CancellingResurrectionPatch.Internal_Init();
             MirrorSetSyncVarPatch.Internal_Init();
+            LabApiInvokeGenericActionPatch.Initialize();
 
             FirearmModuleCache.Internal_Init();
 
