@@ -23,8 +23,7 @@ namespace LabExtended.Patches.Functions.Items;
 public static class FirearmEventPatch
 {
     [HarmonyPatch(typeof(EventManagerModule.LayerEventProcessor), nameof(EventManagerModule.LayerEventProcessor.Process))]
-    private static bool Prefix(EventManagerModule.LayerEventProcessor __instance, ref AnimatorStateInfo stateInfo,
-        ref Dictionary<int, float> continuationTimes)
+    private static bool Prefix(EventManagerModule.LayerEventProcessor __instance, ref AnimatorStateInfo stateInfo, ref Dictionary<int, float> continuationTimes)
     {
         if (__instance._curHash != stateInfo.shortNameHash)
         {
@@ -82,8 +81,7 @@ public static class FirearmEventPatch
                 if (!__instance._isCurrent)
                     continuationTimes[__instance._curHash] = __instance._lastFrame;
 
-                ExFirearmEvents.OnProcessedEvent(new(args.Player, __instance._eventManager.Firearm, firearmEvent,
-                    details, args.Module, args.Method, exception));
+                ExFirearmEvents.OnProcessedEvent(new(args.Player, __instance._eventManager.Firearm, firearmEvent, details, args.Module, args.Method, exception));
             }
         }
 
