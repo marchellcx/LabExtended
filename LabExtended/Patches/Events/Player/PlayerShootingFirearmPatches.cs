@@ -12,6 +12,7 @@ using LabExtended.Events.Firearms;
 using PlayerRoles;
 
 using UnityEngine;
+using Interactables;
 
 namespace LabExtended.Patches.Events.Player;
 
@@ -60,6 +61,9 @@ public static class PlayerShootingFirearmPatches
     private static bool HitscanProcessTargetHitPrefix(HitscanHitregModuleBase __instance, DestructibleHitPair target, HitscanResult result)
     {
         if (!ExPlayer.TryGet(__instance.Firearm.Owner, out var player))
+            return false;
+
+        if (player.ReferenceHub.interCoordinator.AnyBlocker(BlockedInteraction.ItemConsumption))
             return false;
 
         var damage = __instance.DamageAtDistance(target.Hit.distance);
