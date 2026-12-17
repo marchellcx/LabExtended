@@ -5,8 +5,9 @@ using LabApi.Events.Handlers;
 
 using LabExtended.API;
 using LabExtended.API.Containers;
+using LabExtended.Core;
 using LabExtended.Utilities;
-
+using Mirror;
 using PlayerRoles;
 using PlayerRoles.FirstPersonControl;
 using PlayerStatsSystem;
@@ -22,61 +23,48 @@ public static class InstantKillPatch
         FastEvents.DefineEvent<Action<ReferenceHub, DamageHandlerBase>>(typeof(PlayerStats),
             nameof(PlayerStats.OnAnyPlayerDamaged));
     
-    private static FastEvent<Action<ReferenceHub, DamageHandlerBase>> OnAnyPlayerDied { get; } =
-        FastEvents.DefineEvent<Action<ReferenceHub, DamageHandlerBase>>(typeof(PlayerStats),
-            nameof(PlayerStats.OnAnyPlayerDied));
-    
     private static FastEvent<Action<DamageHandlerBase>> OnThisPlayerDamaged { get; } =
         FastEvents.DefineEvent<Action<DamageHandlerBase>>(typeof(PlayerStats),
             nameof(PlayerStats.OnThisPlayerDamaged));
     
-    private static FastEvent<Action<DamageHandlerBase>> OnThisPlayerDied { get; } =
-        FastEvents.DefineEvent<Action<DamageHandlerBase>>(typeof(PlayerStats),
-            nameof(PlayerStats.OnThisPlayerDied));
-    
     [HarmonyPatch(typeof(PlayerStats), nameof(PlayerStats.DealDamage))]
-    private static bool Prefix(PlayerStats __instance, DamageHandlerBase handler)
+    private static bool Prefix(PlayerStats __instance, DamageHandlerBase handler, ref bool __result)
     {
-        if (handler is not AttackerDamageHandler attackerDamageHandler ||
-            !ExPlayer.TryGet(attackerDamageHandler.Attacker.Hub, out var attacker)
-            || !attacker.Toggles.HasInstantKill || (!attacker.Toggles.InstantKillIgnoresGodMode && __instance._hub.characterClassManager.GodMode))
+        try
+        {
+            if (handler is not AttackerDamageHandler attackerDamageHandler
+                || !ExPlayer.TryGet(attackerDamageHandler.Attacker.Hub, out var attacker)
+                || !attacker.Toggles.HasInstantKill
+                || (!attacker.Toggles.InstantKillIgnoresGodMode && __instance._hub.characterClassManager.GodMode))
+                return true;
+
+            if (__instance._hub.roleManager.CurrentRole is IDamageHandlerProcessingRole damageHandlerProcessingRole)
+                handler = damageHandlerProcessingRole.ProcessDamageHandler(handler);
+
+            var hurtingArgs = new PlayerHurtingEventArgs(attacker.ReferenceHub, __instance._hub, handler);
+
+            PlayerEvents.OnHurting(hurtingArgs);
+
+            if (!hurtingArgs.IsAllowed)
+                return false;
+
+            handler.ApplyDamage(__instance._hub);
+
+            PlayerEvents.OnHurt(new(attacker.ReferenceHub, __instance._hub, handler));
+
+            OnAnyPlayerDamaged.InvokeEvent(null, __instance._hub, handler);
+            OnThisPlayerDamaged.InvokeEvent(null, handler);
+
+            __instance._hurtTimestamp = NetworkTime.time;
+            __instance.KillPlayer(handler);
+
+            __result = true;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            ApiLog.Error("InstantKillPatch", ex);
             return true;
-
-        if (__instance._hub.roleManager.CurrentRole is IDamageHandlerProcessingRole damageHandlerProcessingRole)
-            handler = damageHandlerProcessingRole.ProcessDamageHandler(handler);
-
-        var hurtingArgs = new PlayerHurtingEventArgs(attacker.ReferenceHub, __instance._hub, handler);
-        
-        PlayerEvents.OnHurting(hurtingArgs);
-
-        if (!hurtingArgs.IsAllowed)
-            return false;
-
-        handler.ApplyDamage(__instance._hub);
-
-        PlayerEvents.OnHurt(new(attacker.ReferenceHub, __instance._hub, handler));
-
-        OnAnyPlayerDamaged.InvokeEvent(null, __instance._hub, handler);
-        OnThisPlayerDamaged.InvokeEvent(null, handler);
-
-        var dyingArgs = new PlayerDyingEventArgs(__instance._hub, attacker.ReferenceHub, handler);
-        
-        PlayerEvents.OnDying(dyingArgs);
-
-        if (!dyingArgs.IsAllowed)
-            return false;
-        
-        OnAnyPlayerDied.InvokeEvent(null, __instance._hub, handler);
-        OnThisPlayerDied.InvokeEvent(null, handler);
-
-        var role = __instance._hub.roleManager.CurrentRole.RoleTypeId;
-        var position = __instance._hub.transform.position;
-        var rotation = __instance._hub.transform.rotation;
-        var velocity = __instance._hub.GetVelocity();
-        
-        __instance.KillPlayer(handler);
-        
-        PlayerEvents.OnDeath(new(__instance._hub, attacker.ReferenceHub, handler, role, position, velocity, rotation));
-        return false;
+        }
     }
 }
