@@ -2,8 +2,6 @@
 using LabExtended.Commands.Attributes;
 using LabExtended.Extensions;
 
-#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
-
 namespace LabExtended.Commands.Custom.View;
 
 public partial class ViewCommand

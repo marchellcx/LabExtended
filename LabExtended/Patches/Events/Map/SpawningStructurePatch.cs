@@ -11,7 +11,7 @@ using MapGeneration.Distributors;
 
 using UnityEngine;
 
-namespace LabExtended.Patches.Events;
+namespace LabExtended.Patches.Events.Map;
 
 /// <summary>
 /// Provides Harmony patches that customize structure spawning.
@@ -32,9 +32,7 @@ public static class SpawningStructurePatch
             return false;
 
         var obj = UnityEngine.Object.Instantiate(structure, tr.position, tr.rotation);
-
-        obj.transform.SetParent(tr);
-
+        
         if (spawningArgs.TriggerDoor == null)
             __instance.SpawnObject(obj.gameObject);
         else
