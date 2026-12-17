@@ -63,6 +63,7 @@ public static class RoundEndPatch
         PlayerRoleManager.OnServerRoleSet += __instance.OnServerRoleSet;
         PlayerStats.OnAnyPlayerDied += __instance.OnAnyPlayerDied;
 
+        __instance.UpdateTargetCount();
         return false;
     }
 
@@ -73,6 +74,8 @@ public static class RoundEndPatch
         while (Singleton != null)
         {
             yield return Timing.WaitForSeconds(2.5f);
+            
+            Singleton.UpdateTargetCount();
 
             if (!Singleton.IsRoundEnded)
             {
