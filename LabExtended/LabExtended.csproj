@@ -96,19 +96,16 @@
         <HintPath>$(LABEX_REFERENCES)\UnityEngine.PhysicsModule.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.TextRenderingModule">
-        <HintPath>..\..\..\plugin_refs_beta\UnityEngine.TextRenderingModule.dll</HintPath>
+        <HintPath>$(LABEX_REFERENCES)\UnityEngine.TextRenderingModule.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.UI">
         <HintPath>$(LABEX_REFERENCES)\UnityEngine.UI.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.UIElementsModule">
-        <HintPath>..\..\..\plugin_refs_beta\UnityEngine.UIElementsModule.dll</HintPath>
-      </Reference>
-      <Reference Include="UnityEngine.UIElementsNativeModule">
-        <HintPath>..\..\..\plugin_refs_beta\UnityEngine.UIElementsNativeModule.dll</HintPath>
+        <HintPath>$(LABEX_REFERENCES)\UnityEngine.UIElementsModule.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.UIModule">
-        <HintPath>..\..\..\plugin_refs_beta\UnityEngine.UIModule.dll</HintPath>
+        <HintPath>$(LABEX_REFERENCES)\UnityEngine.UIModule.dll</HintPath>
       </Reference>
       <Reference Include="Utf8Json">
         <HintPath>$(LABEX_REFERENCES)\Utf8Json.dll</HintPath>

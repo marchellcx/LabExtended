@@ -25,7 +25,7 @@ public static class ApiVersion
     /// <summary>
     /// The patch version part.
     /// </summary>
-    public const int Patch = 3;
+    public const int Patch = 4;
 
     /// <summary>
     /// Gets the loader's current version.
